@@ -74,8 +74,8 @@ defined in the file's `proxies` key. Only 28 evidence sets are distinct; report 
 - [x] Applied 11 resources, published `baseline`, added `guest`; access and Chrome sign-in checked live
 - [x] Owner chose the AWS address; no custom domain
 - [ ] Test live revocation of a guest (covered by unit tests only)
-- [ ] Apply `infra/close.tf`: reminder email 09:00 and shutdown 23:59 Toronto time on `closes_on` (2027-01-17).
-  Owner must attach the updated policy and confirm the SNS email. Not live until then.
+- [x] Reminder email 09:00 and shutdown 23:59 Toronto time on `closes_on` (2027-01-17) are live and the email
+  subscription is confirmed. Shutdown tested with a temporary schedule on 2026-12-30 (site returned 503).
 - [ ] After it closes: any later apply reopens the site; run the destroy plan to remove everything
 - [x] `pilot.py start --snapshot` builds prompts from real evidence, one case per distinct evidence set
 - [ ] Owner: Anthropic credentials and spending approval; run analyst and judge

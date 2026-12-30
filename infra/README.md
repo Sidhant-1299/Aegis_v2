@@ -1,6 +1,6 @@
 # Private AWS review | manual runbook
 
-**Status on December 30, 2026.** Deployed to `us-east-2` with Terraform 1.17.3 and the policy in `deployer-policy.json` (replace `ACCOUNT_ID`). Anonymous access, guest sign-in and the main demo were checked live. Shutdown, live revocation and the custom domain are untested, and no real costs have been measured. Review and approve every new plan before applying it.
+**Status on December 30, 2026.** Deployed to `us-east-2` with Terraform 1.17.3 and the policy in `deployer-policy.json` (replace `ACCOUNT_ID`). Anonymous access, guest sign-in and the main demo were checked live. The scheduled shutdown was tested live and reversed. Full removal, live revocation, the reminder email and the custom domain are untested, and no real costs have been measured. Review and approve every new plan before applying it.
 
 ## Design
 
