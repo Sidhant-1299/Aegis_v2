@@ -77,9 +77,8 @@ defined in the file's `proxies` key. Only 29 evidence sets are distinct; report 
 - [ ] Test live revocation of a guest (covered by unit tests only)
 - [x] Reminder email 09:00 and shutdown 23:59 Toronto time on `closes_on` (2027-01-17) are live and the email
   subscription is confirmed. Shutdown tested with a temporary schedule on 2026-12-30 (site returned 503).
-- [ ] Owner: create `aegis-v2-boundary` and update the deployer policy (see `infra/README.md`). Until then the
-  live roles have no boundary and the next apply fails safely
-- [ ] Deploy the session-signing fix in `server/http.mjs` (merged, not live)
+- [x] Permissions boundary on both roles and the session-signing fix are live (2026-12-30); access rechecked.
+  The scheduled shutdown and reminder have not been rerun since the boundary was added
 - [ ] After it closes: any later apply reopens the site; run the destroy plan to remove everything
 - [x] `pilot.py start --snapshot` builds prompts from real evidence, one case per distinct evidence set
 - [ ] Owner: Anthropic credentials and spending approval; run analyst and judge
