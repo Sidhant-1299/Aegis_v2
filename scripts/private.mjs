@@ -20,7 +20,10 @@ createServer(async (req, res) => {
     body,
     requestContext: { http: { method: req.method } },
   });
-  res.writeHead(result.statusCode, result.headers).end(result.body);
+  const headers = result.cookies
+    ? { ...result.headers, "set-cookie": result.cookies }
+    : result.headers;
+  res.writeHead(result.statusCode, headers).end(result.body);
 }).listen(4173, "127.0.0.1", () =>
   console.log("Private simulator on http://127.0.0.1:4173"),
 );

@@ -7,18 +7,31 @@ variable "account_id" {
 }
 variable "alert_email" { type = string }
 variable "reserve_two" {
+  # Needs spare Lambda concurrency above AWS's unreserved minimum. New
+  # accounts often have too little; API throttling still bounds traffic.
   type    = bool
-  default = true
+  default = false
+}
+variable "domain_name" {
+  # A subdomain such as aegis.example.com. DNS is managed outside this stack.
+  type    = string
+  default = null
+}
+variable "domain_validated" {
+  # Set true only after the certificate_validation CNAME exists at your DNS host.
+  type    = bool
+  default = false
 }
 provider "aws" {
-  region              = "ca-central-1"
+  region              = local.region
   allowed_account_ids = [var.account_id]
   default_tags {
-    tags = { Project = "aegis-v2", Teardown = "2027-01-06" }
+    tags = { Project = "aegis-v2", Teardown = "2027-01-17" }
   }
 }
 locals {
   name      = "aegis-v2"
+  region    = "us-east-2"
   parameter = "/aegis-v2/reviewers"
 }
 resource "aws_dynamodb_table" "runs" {
@@ -48,7 +61,7 @@ resource "aws_iam_role_policy" "read" {
   role = aws_iam_role.reader.id
   policy = jsonencode({ Version = "2012-10-17", Statement = [
     { Effect = "Allow", Action = ["dynamodb:GetItem", "dynamodb:Query"], Resource = aws_dynamodb_table.runs.arn },
-    { Effect = "Allow", Action = ["ssm:GetParameter"], Resource = "arn:aws:ssm:ca-central-1:${var.account_id}:parameter${local.parameter}" },
+    { Effect = "Allow", Action = ["ssm:GetParameter"], Resource = "arn:aws:ssm:${local.region}:${var.account_id}:parameter${local.parameter}" },
     { Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents"], Resource = "${aws_cloudwatch_log_group.logs.arn}:*" }
   ] })
 }
@@ -70,6 +83,8 @@ resource "aws_lambda_function" "review" {
 resource "aws_apigatewayv2_api" "api" {
   name          = local.name
   protocol_type = "HTTP"
+  # Once the custom domain serves traffic, close the default execute-api URL.
+  disable_execute_api_endpoint = var.domain_name != null && var.domain_validated
 }
 resource "aws_apigatewayv2_integration" "review" {
   api_id                 = aws_apigatewayv2_api.api.id
@@ -102,11 +117,11 @@ resource "aws_lambda_permission" "api" {
 resource "aws_budgets_budget" "account" {
   name         = "aegis-v2-account"
   budget_type  = "COST"
-  limit_amount = "5"
+  limit_amount = "50"
   limit_unit   = "USD"
   time_unit    = "MONTHLY"
   dynamic "notification" {
-    for_each = toset(["1", "3", "5"])
+    for_each = toset(["10", "25", "50"])
     content {
       comparison_operator        = "GREATER_THAN"
       threshold                  = tonumber(notification.value)
@@ -116,4 +131,40 @@ resource "aws_budgets_budget" "account" {
     }
   }
 }
-output "reviewer_url" { value = aws_apigatewayv2_api.api.api_endpoint }
+resource "aws_acm_certificate" "site" {
+  count             = var.domain_name == null ? 0 : 1
+  domain_name       = var.domain_name
+  validation_method = "DNS"
+  lifecycle { create_before_destroy = true }
+}
+resource "aws_acm_certificate_validation" "site" {
+  count           = var.domain_name != null && var.domain_validated ? 1 : 0
+  certificate_arn = aws_acm_certificate.site[0].arn
+}
+resource "aws_apigatewayv2_domain_name" "site" {
+  count       = var.domain_name != null && var.domain_validated ? 1 : 0
+  domain_name = var.domain_name
+  domain_name_configuration {
+    certificate_arn = aws_acm_certificate_validation.site[0].certificate_arn
+    endpoint_type   = "REGIONAL"
+    security_policy = "TLS_1_2"
+  }
+}
+resource "aws_apigatewayv2_api_mapping" "site" {
+  count       = var.domain_name != null && var.domain_validated ? 1 : 0
+  api_id      = aws_apigatewayv2_api.api.id
+  domain_name = aws_apigatewayv2_domain_name.site[0].id
+  stage       = aws_apigatewayv2_stage.review.id
+}
+output "reviewer_url" {
+  value = var.domain_name != null && var.domain_validated ? "https://${var.domain_name}" : aws_apigatewayv2_api.api.api_endpoint
+}
+output "certificate_validation" {
+  description = "Add this record at your DNS host, then set domain_validated=true."
+  value = [for o in flatten(aws_acm_certificate.site[*].domain_validation_options) :
+  { name = o.resource_record_name, type = o.resource_record_type, value = o.resource_record_value }]
+}
+output "domain_target" {
+  description = "CNAME your subdomain to this hostname."
+  value       = one(aws_apigatewayv2_domain_name.site[*].domain_name_configuration[0].target_domain_name)
+}

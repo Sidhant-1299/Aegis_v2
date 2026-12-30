@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { safe } from "../src/run.mjs";
 import { verify } from "../src/verify.mjs";
 import { readFileSync } from "node:fs";
+import * as session from "./session.mjs";
 export const digest = (s) => createHash("sha256").update(s).digest("hex");
 const common = {
   "cache-control": "private, no-store, max-age=0",
@@ -21,7 +22,25 @@ const response = (statusCode, data, headers = {}) => ({
   body: typeof data === "string" ? data : JSON.stringify(data),
 });
 const fail = (n, error, headers) => response(n, { error }, headers);
-async function authorized(header, load) {
+const hashFor = (users, user) => {
+  const hash = safe(user) && Object.hasOwn(users, user) ? users[user] : null;
+  return typeof hash === "string" && /^[a-f0-9]{64}$/.test(hash) ? hash : null;
+};
+async function matches(user, password, load) {
+  if (!safe(user) || !password || password.length < 24) return false;
+  const hash = hashFor(await load(), user);
+  return (
+    !!hash && timingSafeEqual(Buffer.from(hash), Buffer.from(digest(password)))
+  );
+}
+async function authorized(event, load, now) {
+  const header = event.headers?.authorization;
+  if (header === undefined || header === "") {
+    const cookie = session.read(event);
+    if (!cookie) return false;
+    const hash = hashFor(await load(), cookie.user);
+    return !!hash && session.valid(cookie, hash, now);
+  }
   if (
     typeof header !== "string" ||
     header.length > 512 ||
@@ -31,15 +50,33 @@ async function authorized(header, load) {
   const [user, password, ...rest] = Buffer.from(header.slice(6), "base64")
     .toString()
     .split(":");
-  if (!safe(user) || !password || password.length < 24 || rest.length)
-    return false;
-  const users = await load();
-  const hash = Object.hasOwn(users, user) ? users[user] : null;
-  return (
-    typeof hash === "string" &&
-    /^[a-f0-9]{64}$/.test(hash) &&
-    timingSafeEqual(Buffer.from(hash), Buffer.from(digest(password)))
-  );
+  return !rest.length && matches(user, password, load);
+}
+const page = (statusCode, error) =>
+  response(statusCode, session.loginPage(error), {
+    "content-type": "text/html; charset=utf-8",
+    "content-security-policy": common["content-security-policy"].replace(
+      "form-action 'none'",
+      "form-action 'self'",
+    ),
+  });
+async function signIn(event, load, now) {
+  const body = event.body ?? "";
+  if (Buffer.byteLength(body) <= 1000) {
+    const form = new URLSearchParams(
+      event.isBase64Encoded ? Buffer.from(body, "base64").toString() : body,
+    );
+    const user = form.get("user") ?? "",
+      password = form.get("password") ?? "";
+    if (await matches(user, password, load)) {
+      const hash = hashFor(await load(), user);
+      return {
+        ...response(303, "", { location: "/" }),
+        cookies: [session.issue(user, hash, now)],
+      };
+    }
+  }
+  return page(401, "That username and access code did not match.");
 }
 export function bundle(dir) {
   return Object.fromEntries(
@@ -53,15 +90,30 @@ export function bundle(dir) {
     ]),
   );
 }
-export function createHandler({ store, load, assets }) {
+export function createHandler({ store, load, assets, now = Date.now }) {
   return async (event) => {
     try {
-      if (!(await authorized(event.headers?.authorization, load)))
+      const path = event.rawPath,
+        method = event.requestContext.http.method;
+      // The sign-in page and its stylesheet are the only public content.
+      if (path === "/login" && method === "GET") return page(200);
+      if (path === "/login" && method === "POST")
+        return await signIn(event, load, now());
+      if (path === "/login.css" && method === "GET")
+        return response(200, session.loginCss, {
+          "content-type": "text/css; charset=utf-8",
+        });
+      if (!(await authorized(event, load, now()))) {
+        if (
+          method === "GET" &&
+          path === "/" &&
+          event.headers?.accept?.includes("text/html")
+        )
+          return response(303, "", { location: "/login" });
         return fail(401, "Reviewer credentials required", {
           "www-authenticate": 'Basic realm="Aegis"',
         });
-      const path = event.rawPath,
-        method = event.requestContext.http.method;
+      }
       if (method === "GET") {
         if (Object.hasOwn(assets, path)) {
           const [content, type] = assets[path];

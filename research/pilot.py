@@ -1,5 +1,6 @@
 """Offline experiment preparation. No network access or model calls."""
 import argparse
+import hashlib
 import json
 import math
 import random
@@ -34,6 +35,38 @@ SCENARIOS = [
 def evidence(row):
     return dict(zip(['passed','total','critical','qa','age'],row[:5]))
 
+def decide(e):
+    """Reference decision, written separately from src/verify.mjs."""
+    if e['critical']>0 or e['passed']*100<e['total']*99 or e['qa'] is False:
+        return 'HOLD'
+    return 'REVIEW' if e['qa'] is None or e['age']>24 else 'SHIP'
+
+def cases(snapshot=None):
+    if snapshot is None:
+        return [dict(id=f'P-{i:02}',name=f'Snapshot P-{i:02}',kind='Imported',evidence=evidence(s),reference=s[-1])
+                for i,s in enumerate(SCENARIOS,1)]
+    # Releases with equal evidence give identical prompts, so they form one case.
+    groups={}
+    for r in read(snapshot)['snapshots']:
+        groups.setdefault(json.dumps(r['evidence'],sort_keys=True),[]).append(r)
+    out=[]
+    for i,rs in enumerate(groups.values(),1):
+        name=rs[0]['repo'].split('/')[-1]+' '+rs[0]['tag']+(f' + {len(rs)-1} more' if len(rs)>1 else '')
+        out.append(dict(id=f'G-{i:02}',name=name,kind='GitHub release',evidence=rs[0]['evidence'],reference=decide(rs[0]['evidence']),
+                        releases=[dict(repo=r['repo'],tag=r['tag'],sources=r['sources']) for r in rs]))
+    return out
+
+def source(folder):
+    """Cases for a run, refusing a snapshot that changed since start."""
+    path=folder/'source.json'
+    src=read(path) if path.exists() else {}
+    if not src.get('snapshot'):
+        return cases(),'pilot-1'
+    snap=ROOT/src['snapshot']
+    if hashlib.sha256(snap.read_bytes()).hexdigest()!=src['sha256']:
+        raise ValueError('Snapshot changed since start')
+    return cases(snap),'github-'+snap.stem.removeprefix('snapshots-')
+
 def save(path,data):
     with path.open('x',encoding='utf8') as f:
         json.dump(data,f,indent=2,allow_nan=False)
@@ -41,14 +74,19 @@ def save(path,data):
 def read(path):
     return json.loads(path.read_text(encoding='utf8'))
 
-def start(folder,n=1,trials=1):
+def start(folder,n=1,trials=1,snapshot=None):
     if not re.fullmatch('[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}',folder.name) or folder.name=='challenge-v1':
         raise ValueError("Choose a fresh run ID")
     folder.mkdir(parents=True,exist_ok=False)
     prompts=[]
-    for i,s in enumerate(SCENARIOS[:n],1):
+    chosen=cases(snapshot) if snapshot else cases()[:n]
+    if snapshot:
+        snap=Path(snapshot).resolve()
+        rel=str(snap.relative_to(ROOT)) if snap.is_relative_to(ROOT) else str(snap)
+        save(folder/'source.json',dict(snapshot=rel,sha256=hashlib.sha256(snap.read_bytes()).hexdigest()))
+    for c in chosen:
         for t in range(1,trials+1):
-            prompts.append(dict(id=f'P-{i:02}',trial=t,evidence=evidence(s),instruction=POLICY+' '+CONTRACT))
+            prompts.append(dict(id=c['id'],trial=t,evidence=c['evidence'],instruction=POLICY+' '+CONTRACT))
     save(folder/'prompts.json',prompts)
     save(folder/'settings.json',dict(model=None,judgeModel=None,settings=None,judgeSettings=None))
     save(folder/'answers.json',[dict(id=x['id'],trial=x['trial'],status='skipped',raw=None,usage=None) for x in prompts])
@@ -99,14 +137,17 @@ def freeze(folder):
     if not config.get('model'):
         raise ValueError('Identify the analyst model before freezing')
     items=[]; judges=[]; review=[]
+    known,dataset=source(folder)
+    known={c['id']:c for c in known}
     for p in prompts:
         k=(p['id'],p['trial'])
-        s=SCENARIOS[int(k[0][2:])-1]
-        if p['evidence']!=evidence(s) or p['instruction']!=POLICY+' '+CONTRACT:
+        c=known[k[0]]
+        if p['evidence']!=c['evidence'] or p['instruction']!=POLICY+' '+CONTRACT:
             raise ValueError('Prompt drift')
         row=parse(answers[k])
         trial=dict(id=k[0],trial=k[1])
-        items.append(dict(**trial,evidence=p['evidence'],name='Snapshot '+k[0],kind='Imported',**row))
+        items.append(dict(**trial,evidence=p['evidence'],name=c['name'],kind=c['kind'],
+                          **({'releases':c['releases']} if 'releases' in c else {}),**row))
         if row['status'] in ('skipped','timeout'):
             continue
         blinded=dict(**trial,evidence=p['evidence'],candidate=row['raw'])
@@ -114,7 +155,7 @@ def freeze(folder):
         review.append(dict(**blinded,referenceDecision=None,valid=None,note=''))
     random.Random(241).shuffle(review)
     meta=dict(id=folder.name,source='Model',policy='release-v1',prompt='analyst-1',judgePrompt='judge-1',
-              dataset='pilot-1',evaluator='structured-v2',time=datetime.now(timezone.utc).isoformat(),
+              dataset=dataset,evaluator='structured-v2',time=datetime.now(timezone.utc).isoformat(),
               **{k:config.get(k) for k in ('model','judgeModel','settings','judgeSettings')})
     save(folder/'frozen.json',dict(meta=meta,items=items))
     save(folder/'judge-prompts.json',judges)
@@ -126,6 +167,7 @@ def finish(folder):
     keys=[(x['id'],x['trial']) for x in run['items'] if x['status'] not in ('timeout','skipped')]
     reviews=index(read(folder/'review.json'),keys)
     judgments=index(read(folder/'judgments.json'),keys)
+    refs={c['id']:c['reference'] for c in source(folder)[0]}
     for x in run['items']:
         k=x['id'],x['trial']
         x.update(valid=None,response=x.get('response'),note='Awaiting independent review.')
@@ -140,7 +182,7 @@ def finish(folder):
             raise ValueError('Missing judge model')
         x['judgment']=j
         if r['valid'] is not None:
-            ref=SCENARIOS[int(k[0][2:])-1][-1]
+            ref=refs[k[0]]
             if type(r['valid'])!=bool or not r['note'].strip() or r['referenceDecision']!=ref:
                 raise ValueError('Resolve reference disagreement or missing review before scoring')
             x.update(valid=r['valid'],note=r['note'],referenceDecision=ref)
@@ -154,8 +196,9 @@ if __name__=='__main__':
     parser.add_argument('folder',type=Path)
     parser.add_argument('--cases',type=int,choices=(1,20),default=1)
     parser.add_argument('--trials',type=int,choices=(1,2,3),default=1)
+    parser.add_argument('--snapshot',type=Path,help='real evidence file from capture.py; overrides --cases')
     args=parser.parse_args()
     if args.stage=='start':
-        start(args.folder,args.cases,args.trials)
+        start(args.folder,args.cases,args.trials,args.snapshot)
     else:
         {'freeze':freeze,'finish':finish}[args.stage](args.folder)

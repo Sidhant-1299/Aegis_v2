@@ -1,0 +1,83 @@
+# AGENTS.md
+
+Aegis is a release recommendation lab. It checks whether an AI analyst's SHIP / HOLD / REVIEW answer
+follows a fixed policy and matches the release evidence. It never deploys anything it reviews.
+
+## Goal (set 2026-12-30)
+
+1. Run it in real AWS with Terraform.
+2. Serve it live on the owner's domain with a read-only guest sign-in.
+3. Replace synthetic data with real release evidence and real model answers.
+
+## Layout
+
+- `src/verify.mjs` policy and checks; `src/run.mjs` scoring; `src/Lab.jsx` UI
+- `server/` one request handler (`http.mjs`), sign-in (`session.mjs`), disk and DynamoDB stores
+- `infra/` Terraform; runbook in `infra/README.md`
+- `research/` model protocol (`pilot.py`), evidence capture (`capture.py`), snapshots in `real/`
+
+## Toolchain
+
+Pinned binaries live in `.tools/` (gitignored; SHA-256 verified on download):
+Terraform 1.17.3, Node 24.24.0 (matches the `nodejs24.x` Lambda runtime).
+
+```bash
+export PATH="$PWD/.tools/terraform-1.17.3:$PWD/.tools/node-v24.24.0-darwin-x64/bin:$PATH"
+npm ci && npm test && npm run research && npm run package
+terraform -chdir=infra fmt -check && terraform -chdir=infra validate
+```
+
+## Rules
+
+- `terraform apply`, `destroy`, `scripts/owner.mjs publish|access` and anything that bills (model calls)
+  need the owner's approval for that specific action. Plans and read-only AWS calls are fine.
+- Change AWS through Terraform, not the CLI or console.
+- Never commit or print tokens, keys, state, plans or `.local/`. Never sync test identities to AWS.
+- Publish and create users from a clean `.local/`; remove test identities after testing.
+- Keep claims honest: say what is synthetic, what is a proxy, what was not run. A field-check pass does
+  not mean the explanation is true. `valid` labels come only from a person who reviewed that answer.
+- Never tune evidence, labels or policy to improve a result.
+
+## AWS facts (checked 2026-12-30)
+
+- This repo is public. Account numbers and the live URL are in `.local/aws.md` (ignored); keep them out of git.
+- Region `us-east-2`, profile `default` (IAM user `project-admin`).
+  `export AWS_PROFILE=default AWS_REGION=us-east-2`
+- Free Tier account in an AWS Organization managed by another account. Its service control policy
+  denies at least DynamoDB outside `us-east-1`/`us-east-2`.
+- **Live since 2026-12-30:** `terraform -chdir=infra output -raw reviewer_url` (synthetic `challenge-v1` only).
+  Budget US$50/month, alerts at 10/25/50. State is only in `infra/aegis-private.tfstate` on the owner's Mac.
+- `project-admin` deploys using `infra/deployer-policy.json`; an account admin must attach changes to it.
+- The policy uses `apigateway:*` on listed paths on purpose: creating a tagged stage is authorized as
+  `apigateway:TagResource`, which the IAM editor rejects as nonexistent. Do not narrow it to verbs.
+- Lambda concurrency limit and Bedrock quotas are unknown (not permitted to read). `reserve_two` stays false.
+- DNS is managed outside this AWS account.
+
+## Real evidence
+
+`python3 -I research/capture.py research/real/snapshots-YYYY-MM-DD.json` (needs `gh auth login`).
+GitHub keeps check results for 90 days at most, so never overwrite or delete a snapshot file.
+
+The 2026-12-30 snapshot has 37 releases (16 SHIP, 13 HOLD, 8 REVIEW by policy). Fields are proxies,
+defined in the file's `proxies` key. Only 28 evidence sets are distinct; report 28 cases, not 37. Weak points:
+
+- Pass rate counts CI jobs completed by publish time. Grafana runs most checks afterwards (9-16 counted).
+- Blocker counts use today's labels, not the labels at publish time.
+- Null QA means no approving review was found on a linked pull request, not that nobody tested the release.
+
+## Status
+
+- [x] AWS config repaired (backup at `~/.aws/config.bak-2026-12-30`), toolchain installed
+- [x] Guest sign-in: `/login`, 8-hour signed cookie, tests in `test/login.test.mjs`
+- [x] Optional custom domain in Terraform (two-stage, external DNS); domain part not applied
+- [x] Real evidence captured
+- [x] Applied 11 resources, published `baseline`, added `guest`; access and Chrome sign-in checked live
+- [x] Owner chose the AWS address; no custom domain
+- [ ] Test live revocation of a guest (covered by unit tests only)
+- [ ] Take the site down on 2027-01-17 (manual; nothing does it automatically). Live resource tags say
+  2027-01-06 until the next apply.
+- [x] `pilot.py start --snapshot` builds prompts from real evidence, one case per distinct evidence set
+- [ ] Owner: Anthropic credentials and spending approval; run analyst and judge
+- [ ] Owner: review each answer to set `valid`
+- [ ] Label real runs in the UI and docs; update README and research brief claims
+- [ ] CI pins Terraform 1.12.2, which is out of support; move to 1.17.3

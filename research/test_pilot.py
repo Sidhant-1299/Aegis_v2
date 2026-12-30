@@ -2,11 +2,53 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from pilot import start, freeze, finish, read, parse, SCENARIOS
+from pilot import start, freeze, finish, read, parse, cases, decide, evidence, SCENARIOS
 
 class TestPilot(unittest.TestCase):
     def test_snapshots(self):
         self.assertEqual(len(set(x[:5] for x in SCENARIOS)),20)
+    def test_policy_matches_preassigned_references(self):
+        for s in SCENARIOS:
+            self.assertEqual(decide(evidence(s)),s[-1])
+    def snapshot(self,d):
+        e=dict(passed=61,total=61,critical=0,qa=True,age=1)
+        rows=[dict(repo='o/app',tag=t,evidence=x,sources=['https://example.com/'+t]) for t,x in
+              [('v1',e),('v2',dict(e)),('v3',dict(e,critical=1))]]
+        f=Path(d)/'snap.json'
+        f.write_text(json.dumps(dict(snapshots=rows)))
+        return f
+    def test_real_evidence_is_deduplicated_and_blinded(self):
+        with tempfile.TemporaryDirectory() as d:
+            c=cases(self.snapshot(d))
+            self.assertEqual([(x['id'],x['reference'],len(x['releases'])) for x in c],[('G-01','SHIP',2),('G-02','HOLD',1)])
+            f=Path(d)/'real'
+            start(f,snapshot=self.snapshot(d))
+            prompts=(f/'prompts.json').read_text()
+            for hidden in ('app','v1','example.com','reference'):
+                self.assertNotIn(hidden,prompts)
+    def test_real_roundtrip_and_changed_snapshot(self):
+        with tempfile.TemporaryDirectory() as d:
+            snap=self.snapshot(d)
+            f=Path(d)/'real'
+            start(f,snapshot=snap)
+            a=read(f/'answers.json')
+            a[1].update(status='ok',raw=dict(decision='HOLD',rate=100,qa=True,critical=1,reason='One critical issue is open'))
+            (f/'answers.json').write_text(json.dumps(a))
+            (f/'settings.json').write_text(json.dumps(dict(model='test-fixture')))
+            original=snap.read_text()
+            snap.write_text(original+' ')
+            with self.assertRaises(ValueError):
+                freeze(f)
+            snap.write_text(original)
+            freeze(f)
+            r=read(f/'review.json')
+            r[0].update(referenceDecision='HOLD',valid=True,note='Agrees')
+            (f/'review.json').write_text(json.dumps(r))
+            finish(f)
+            run=read(f/'run.json')
+            self.assertEqual(run['meta']['dataset'],'github-snap')
+            self.assertEqual(run['items'][1]['name'],'app v3')
+            self.assertTrue(run['items'][1]['valid'])
     def test_uncertainty(self):
         self.assertEqual(parse(dict(status='ok',raw=dict(correct=True,supported=None,reason='Unclear')),True)['status'],'uncertain')
         self.assertEqual(parse(dict(status='ok',raw='{'))['status'],'malformed')

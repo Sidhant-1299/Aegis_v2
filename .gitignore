@@ -13,3 +13,4 @@ __pycache__/
 *.secret
 *.log
 dynamodb-local-metadata.json
+.tools/

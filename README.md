@@ -2,7 +2,7 @@
 
 **Should you trust an analyst who recommends shipping when 998 of 1,000 tests pass?** Open Aegis_v2.html locally. In Payments API one critical defect overrides QA approval. Edit JSON, change SHIP to HOLD and replace the reason with “One critical defect remains open.” Run checks. Aegis accepts the corrected response while deployment stays blocked. The demo has no deployment control.
 
-Independent AI-assisted prototype. The 20 examples are designed synthetic answers on 12 unique snapshots. There are no company records, live model results or deployed services in this package. The offline HTML is self-contained and readable by anyone holding a copy.
+Independent AI-assisted prototype. The 20 examples are designed synthetic answers on 12 unique snapshots. There are no company records or live model results in this package. A copy behind a sign-in runs on AWS until January 17, 2027. The offline HTML is self-contained and readable by anyone holding a copy.
 
 ## Results
 
@@ -62,6 +62,6 @@ The disk adapter publishes with a non-overwriting hard link. DynamoDB uses AGENT
 
 ## Verification and limits
 
-Local tests cover trusted evidence, policy boundaries, reviewer access, revocation, immutable imports, HTTP restart persistence, error paths, mocked DynamoDB publication, judge uncertainty and independent labels. The browser journey covered the offline, Next.js and private simulator paths and mobile layout. Node 24 produced the production build. The Lambda package loaded locally and returned 401 without credentials. DynamoDB commands were tested against a simulation only. An emulator run was stopped during automatic review because of unexpected external network access. No successful DynamoDB integration test is claimed.
+Local tests cover trusted evidence, policy boundaries, reviewer access, revocation, immutable imports, HTTP restart persistence, error paths, mocked DynamoDB publication, judge uncertainty and independent labels. The browser journey covered the offline, Next.js and private simulator paths and mobile layout. Node 24 produced the production build. The Lambda package loaded locally and returned 401 without credentials. DynamoDB commands were tested against a simulation only. An emulator run was stopped during automatic review because of unexpected external network access. On December 30, 2026 the synthetic run was published to and read back from a live DynamoDB table.
 
-Read [the AWS runbook](infra/README.md) for account checks, costs, deployment and teardown. Terraform formatting and provider installation worked. Provider validation was blocked by local Unix socket restrictions. GitHub Actions is configured, with no remote CI run claimed. No Terraform plan, apply, model call or application submission was performed.
+Read [the AWS runbook](infra/README.md) for account checks, costs, deployment and teardown. Terraform validation passed and the stack was deployed on December 30, 2026. GitHub Actions is configured, with no remote CI run claimed. No model call has been made.

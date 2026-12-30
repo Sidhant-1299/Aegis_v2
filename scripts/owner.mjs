@@ -7,7 +7,7 @@ import { safe, baseline } from "../src/run.mjs";
 import { digest } from "../server/http.mjs";
 import { dynamo, disk } from "../server/store.mjs";
 const [action, arg, account] = process.argv.slice(2);
-const region = "ca-central-1",
+const region = "us-east-2",
   file = ".local/reviewers.json";
 await mkdir(".local", { mode: 0o700, recursive: true });
 async function users() {
