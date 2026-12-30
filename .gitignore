@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+dist/
+.env*
+*.tfstate*
+.terraform/
+*.zip
+.local/
+*.tfplan
+*.tfvars*
+__pycache__/
+*.secret
+*.log
+dynamodb-local-metadata.json

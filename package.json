@@ -1,0 +1,27 @@
+{
+  "name": "aegis-release-lab",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build": "next build",
+    "evaluate": "node scripts/report.mjs",
+    "demo": "node scripts/standalone.mjs",
+    "dev:next": "next dev",
+    "start": "next start",
+    "private": "node scripts/private.mjs",
+    "research": "python3 -m unittest discover -s research",
+    "package": "npm run demo && cd dist && zip -q -X ../infra/lambda.zip index.cjs private.html app.js style.css"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1199.0",
+    "@aws-sdk/client-ssm": "3.1199.0",
+    "@aws-sdk/client-sts": "3.1199.0",
+    "esbuild": "^0.28.2",
+    "next": "^16.5.3",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

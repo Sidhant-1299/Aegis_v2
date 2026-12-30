@@ -1,0 +1,9 @@
+{
+  "node": "v24.24.0",
+  "scope": "20 synthetic answers per batch, full in-process verification only",
+  "warmup": 500,
+  "samples": 101,
+  "batchesPerSample": 100,
+  "medianBatchMs": 0.003054620000000057,
+  "p95BatchMs": 0.014605469999999912
+}

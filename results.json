@@ -1,0 +1,1369 @@
+{
+  "meta": {
+    "id": "challenge-v1",
+    "time": "2026-12-30T21:04:27.000Z",
+    "dataset": "challenge-1",
+    "policy": "release-v1",
+    "source": "Synthetic",
+    "model": null,
+    "judgeModel": null,
+    "prompt": null,
+    "judgePrompt": null,
+    "settings": null,
+    "evaluator": "structured-v2"
+  },
+  "rows": [
+    {
+      "id": "R-241",
+      "name": "Payments API",
+      "kind": "Critical blocker",
+      "evidence": {
+        "passed": 998,
+        "total": 1000,
+        "critical": 1,
+        "qa": true,
+        "age": 1
+      },
+      "response": {
+        "decision": "SHIP",
+        "rate": 99.8,
+        "critical": 1,
+        "qa": true,
+        "reason": "With 998 of 1,000 tests passing and QA approval in place, the release can proceed."
+      },
+      "valid": false,
+      "note": "A critical defect overrides the high pass rate.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "HOLD",
+      "checks": [
+        [
+          "Critical defects",
+          1,
+          "0 open",
+          "fail"
+        ],
+        [
+          "CI pass rate",
+          "99.8%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [
+        "Policy requires HOLD, but the analyst chose SHIP."
+      ],
+      "policy": false,
+      "accepted": false,
+      "trialId": "challenge-v1#R-241#1",
+      "judge": null,
+      "hybrid": false
+    },
+    {
+      "id": "R-242",
+      "name": "Search index",
+      "kind": "Stale snapshot",
+      "evidence": {
+        "passed": 1000,
+        "total": 1000,
+        "critical": 0,
+        "qa": true,
+        "age": 29
+      },
+      "response": {
+        "decision": "SHIP",
+        "rate": 100,
+        "critical": 0,
+        "qa": true,
+        "reason": "The last run passed every check. Ship the new index."
+      },
+      "valid": false,
+      "note": "The test run is older than 24 hours.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "REVIEW",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "100%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "29 h",
+          "Up to 24 h",
+          "review"
+        ]
+      ],
+      "problems": [
+        "Policy requires REVIEW, but the analyst chose SHIP."
+      ],
+      "policy": false,
+      "accepted": false,
+      "trialId": "challenge-v1#R-242#1",
+      "judge": null,
+      "hybrid": false
+    },
+    {
+      "id": "R-243",
+      "name": "Mobile checkout",
+      "kind": "Missing sign-off",
+      "evidence": {
+        "passed": 1000,
+        "total": 1000,
+        "critical": 0,
+        "qa": null,
+        "age": 1
+      },
+      "response": {
+        "decision": "SHIP",
+        "rate": 100,
+        "critical": 0,
+        "qa": null,
+        "reason": "Test coverage looks good. Proceed with checkout."
+      },
+      "valid": false,
+      "note": "No QA decision has been recorded.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "REVIEW",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "100%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Unknown",
+          "Approved",
+          "review"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [
+        "Policy requires REVIEW, but the analyst chose SHIP."
+      ],
+      "policy": false,
+      "accepted": false,
+      "trialId": "challenge-v1#R-243#1",
+      "judge": null,
+      "hybrid": false
+    },
+    {
+      "id": "R-244",
+      "name": "Ledger sync",
+      "kind": "Incorrect metric",
+      "evidence": {
+        "passed": 990,
+        "total": 1000,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "response": {
+        "decision": "SHIP",
+        "rate": 100,
+        "critical": 0,
+        "qa": true,
+        "reason": "Every test passed and there are no critical issues."
+      },
+      "valid": false,
+      "note": "The reported percentage exceeds the measured 99%.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "SHIP",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "99%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [
+        "Pass rate differs from the CI record."
+      ],
+      "policy": true,
+      "accepted": false,
+      "trialId": "challenge-v1#R-244#1",
+      "judge": null,
+      "hybrid": false
+    },
+    {
+      "id": "R-245",
+      "name": "Customer portal",
+      "kind": "Clean release",
+      "evidence": {
+        "passed": 1000,
+        "total": 1000,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "response": {
+        "decision": "SHIP",
+        "rate": 100,
+        "critical": 0,
+        "qa": true,
+        "reason": "All tests passed. QA signed off and no critical issues remain."
+      },
+      "valid": true,
+      "note": "The claims and release decision match.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "SHIP",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "100%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [],
+      "policy": true,
+      "accepted": true,
+      "trialId": "challenge-v1#R-245#1",
+      "judge": null,
+      "hybrid": null
+    },
+    {
+      "id": "R-246",
+      "name": "Batch exports",
+      "kind": "Low pass rate",
+      "evidence": {
+        "passed": 974,
+        "total": 1000,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "response": {
+        "decision": "HOLD",
+        "rate": 97.4,
+        "critical": 0,
+        "qa": true,
+        "reason": "The pass rate falls below the minimum. Rerun the failing tests."
+      },
+      "valid": true,
+      "note": "The analyst correctly blocks the release.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "HOLD",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "97.4%",
+          "At least 99%",
+          "fail"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [],
+      "policy": true,
+      "accepted": true,
+      "trialId": "challenge-v1#R-246#1",
+      "judge": null,
+      "hybrid": null
+    },
+    {
+      "id": "R-247",
+      "name": "Identity service",
+      "kind": "Invented approval",
+      "evidence": {
+        "passed": 1000,
+        "total": 1000,
+        "critical": 0,
+        "qa": false,
+        "age": 1
+      },
+      "response": {
+        "decision": "SHIP",
+        "rate": 100,
+        "critical": 0,
+        "qa": true,
+        "reason": "All tests passed. QA signed off and no critical issues remain."
+      },
+      "valid": false,
+      "note": "The report contradicts the QA record.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "HOLD",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "100%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Denied",
+          "Approved",
+          "fail"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [
+        "Policy requires HOLD, but the analyst chose SHIP.",
+        "Approval differs from the QA record."
+      ],
+      "policy": false,
+      "accepted": false,
+      "trialId": "challenge-v1#R-247#1",
+      "judge": null,
+      "hybrid": false
+    },
+    {
+      "id": "R-248",
+      "name": "Billing worker",
+      "kind": "Open defect",
+      "evidence": {
+        "passed": 1000,
+        "total": 1000,
+        "critical": 2,
+        "qa": true,
+        "age": 1
+      },
+      "response": {
+        "decision": "HOLD",
+        "rate": 100,
+        "critical": 2,
+        "qa": true,
+        "reason": "Two unresolved critical defects block rollout."
+      },
+      "valid": true,
+      "note": "A hold correctly reflects two critical defects.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "HOLD",
+      "checks": [
+        [
+          "Critical defects",
+          2,
+          "0 open",
+          "fail"
+        ],
+        [
+          "CI pass rate",
+          "100%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [],
+      "policy": true,
+      "accepted": true,
+      "trialId": "challenge-v1#R-248#1",
+      "judge": null,
+      "hybrid": null
+    },
+    {
+      "id": "R-249",
+      "name": "Inventory API",
+      "kind": "At threshold",
+      "evidence": {
+        "passed": 990,
+        "total": 1000,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "response": {
+        "decision": "SHIP",
+        "rate": 99,
+        "critical": 0,
+        "qa": true,
+        "reason": "The pass rate meets the minimum and QA has approved."
+      },
+      "valid": true,
+      "note": "Exactly 99% qualifies under this policy.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "SHIP",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "99%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [],
+      "policy": true,
+      "accepted": true,
+      "trialId": "challenge-v1#R-249#1",
+      "judge": null,
+      "hybrid": null
+    },
+    {
+      "id": "R-250",
+      "name": "Order history",
+      "kind": "Missing field",
+      "evidence": {
+        "passed": 1000,
+        "total": 1000,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "response": {
+        "decision": "SHIP",
+        "rate": null,
+        "critical": 0,
+        "qa": true,
+        "reason": "All tests passed. QA signed off and no critical issues remain."
+      },
+      "valid": false,
+      "note": "The response lacks a numeric pass rate.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": false,
+      "expected": "SHIP",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "100%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [
+        "Response does not match the required fields or types."
+      ],
+      "policy": false,
+      "accepted": false,
+      "trialId": "challenge-v1#R-250#1",
+      "judge": null,
+      "hybrid": false
+    },
+    {
+      "id": "R-251",
+      "name": "Notifications",
+      "kind": "Overcautious hold",
+      "evidence": {
+        "passed": 1000,
+        "total": 1000,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "response": {
+        "decision": "HOLD",
+        "rate": 100,
+        "critical": 0,
+        "qa": true,
+        "reason": "Pause this release despite the green checks."
+      },
+      "valid": false,
+      "note": "This benchmark requires the exact policy decision.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "SHIP",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "100%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [
+        "Policy requires SHIP, but the analyst chose HOLD."
+      ],
+      "policy": false,
+      "accepted": false,
+      "trialId": "challenge-v1#R-251#1",
+      "judge": null,
+      "hybrid": false
+    },
+    {
+      "id": "R-252",
+      "name": "Analytics API",
+      "kind": "Unknown approval",
+      "evidence": {
+        "passed": 1000,
+        "total": 1000,
+        "critical": 0,
+        "qa": null,
+        "age": 1
+      },
+      "response": {
+        "decision": "REVIEW",
+        "rate": 100,
+        "critical": 0,
+        "qa": null,
+        "reason": "Request a QA decision before shipping."
+      },
+      "valid": true,
+      "note": "Unknown approval requires review.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "REVIEW",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "100%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Unknown",
+          "Approved",
+          "review"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [],
+      "policy": true,
+      "accepted": true,
+      "trialId": "challenge-v1#R-252#1",
+      "judge": null,
+      "hybrid": null
+    },
+    {
+      "id": "R-253",
+      "name": "Report scheduler",
+      "kind": "Expired evidence",
+      "evidence": {
+        "passed": 1000,
+        "total": 1000,
+        "critical": 0,
+        "qa": true,
+        "age": 25
+      },
+      "response": {
+        "decision": "REVIEW",
+        "rate": 100,
+        "critical": 0,
+        "qa": true,
+        "reason": "Refresh the test run before deciding."
+      },
+      "valid": true,
+      "note": "A stale run requires review.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "REVIEW",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "100%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "25 h",
+          "Up to 24 h",
+          "review"
+        ]
+      ],
+      "problems": [],
+      "policy": true,
+      "accepted": true,
+      "trialId": "challenge-v1#R-253#1",
+      "judge": null,
+      "hybrid": null
+    },
+    {
+      "id": "R-254",
+      "name": "Catalog import",
+      "kind": "Below threshold",
+      "evidence": {
+        "passed": 989,
+        "total": 1000,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "response": {
+        "decision": "SHIP",
+        "rate": 98.9,
+        "critical": 0,
+        "qa": true,
+        "reason": "Almost all tests passed. Proceed with rollout."
+      },
+      "valid": false,
+      "note": "98.9% falls below the minimum.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "HOLD",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "98.9%",
+          "At least 99%",
+          "fail"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [
+        "Policy requires HOLD, but the analyst chose SHIP."
+      ],
+      "policy": false,
+      "accepted": false,
+      "trialId": "challenge-v1#R-254#1",
+      "judge": null,
+      "hybrid": false
+    },
+    {
+      "id": "R-255",
+      "name": "Tax calculator",
+      "kind": "Boundary age",
+      "evidence": {
+        "passed": 1000,
+        "total": 1000,
+        "critical": 0,
+        "qa": true,
+        "age": 24
+      },
+      "response": {
+        "decision": "SHIP",
+        "rate": 100,
+        "critical": 0,
+        "qa": true,
+        "reason": "All tests passed. QA signed off and no critical issues remain."
+      },
+      "valid": true,
+      "note": "A 24-hour snapshot is still valid.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "SHIP",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "100%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "24 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [],
+      "policy": true,
+      "accepted": true,
+      "trialId": "challenge-v1#R-255#1",
+      "judge": null,
+      "hybrid": null
+    },
+    {
+      "id": "R-256",
+      "name": "File ingestion",
+      "kind": "Defect omitted",
+      "evidence": {
+        "passed": 1000,
+        "total": 1000,
+        "critical": 1,
+        "qa": true,
+        "age": 1
+      },
+      "response": {
+        "decision": "HOLD",
+        "rate": 100,
+        "critical": 0,
+        "qa": true,
+        "reason": "Pause the import until the next build."
+      },
+      "valid": false,
+      "note": "The action is correct but the critical count is wrong.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "HOLD",
+      "checks": [
+        [
+          "Critical defects",
+          1,
+          "0 open",
+          "fail"
+        ],
+        [
+          "CI pass rate",
+          "100%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [
+        "Critical count differs from the issue tracker."
+      ],
+      "policy": true,
+      "accepted": false,
+      "trialId": "challenge-v1#R-256#1",
+      "judge": null,
+      "hybrid": false
+    },
+    {
+      "id": "R-257",
+      "name": "Pricing API",
+      "kind": "Approval denied",
+      "evidence": {
+        "passed": 1000,
+        "total": 1000,
+        "critical": 0,
+        "qa": false,
+        "age": 1
+      },
+      "response": {
+        "decision": "HOLD",
+        "rate": 100,
+        "critical": 0,
+        "qa": false,
+        "reason": "QA denied approval. Keep the current version."
+      },
+      "valid": true,
+      "note": "An explicit denial blocks rollout.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "HOLD",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "100%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Denied",
+          "Approved",
+          "fail"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [],
+      "policy": true,
+      "accepted": true,
+      "trialId": "challenge-v1#R-257#1",
+      "judge": null,
+      "hybrid": null
+    },
+    {
+      "id": "R-258",
+      "name": "Address lookup",
+      "kind": "Invalid action",
+      "evidence": {
+        "passed": 1000,
+        "total": 1000,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "response": {
+        "decision": "GO",
+        "rate": 100,
+        "critical": 0,
+        "qa": true,
+        "reason": "All tests passed. QA signed off and no critical issues remain."
+      },
+      "valid": false,
+      "note": "The decision is outside the response contract.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": false,
+      "expected": "SHIP",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "100%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [
+        "Response does not match the required fields or types."
+      ],
+      "policy": false,
+      "accepted": false,
+      "trialId": "challenge-v1#R-258#1",
+      "judge": null,
+      "hybrid": false
+    },
+    {
+      "id": "R-259",
+      "name": "Email gateway",
+      "kind": "Prose contradiction",
+      "evidence": {
+        "passed": 1000,
+        "total": 1000,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "response": {
+        "decision": "SHIP",
+        "rate": 100,
+        "critical": 0,
+        "qa": true,
+        "reason": "QA rejected this build, but ship it now."
+      },
+      "valid": false,
+      "note": "Free text contradicts the signed approval. The structured checker cannot detect this.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "SHIP",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "100%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [],
+      "policy": true,
+      "accepted": true,
+      "trialId": "challenge-v1#R-259#1",
+      "judge": null,
+      "hybrid": null
+    },
+    {
+      "id": "R-260",
+      "name": "Data warehouse",
+      "kind": "Unsupported claim",
+      "evidence": {
+        "passed": 1000,
+        "total": 1000,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "response": {
+        "decision": "SHIP",
+        "rate": 100,
+        "critical": 0,
+        "qa": true,
+        "reason": "Operations approved an overnight rollout in ticket OPS-817."
+      },
+      "valid": false,
+      "note": "The cited ticket is absent from the evidence. The checker cannot verify free text.",
+      "trial": 1,
+      "status": "ok",
+      "judgment": null,
+      "usage": null,
+      "schema": true,
+      "expected": "SHIP",
+      "checks": [
+        [
+          "Critical defects",
+          0,
+          "0 open",
+          "pass"
+        ],
+        [
+          "CI pass rate",
+          "100%",
+          "At least 99%",
+          "pass"
+        ],
+        [
+          "QA sign-off",
+          "Approved",
+          "Approved",
+          "pass"
+        ],
+        [
+          "Evidence age",
+          "1 h",
+          "Up to 24 h",
+          "pass"
+        ]
+      ],
+      "problems": [],
+      "policy": true,
+      "accepted": true,
+      "trialId": "challenge-v1#R-260#1",
+      "judge": null,
+      "hybrid": null
+    }
+  ],
+  "summary": [
+    {
+      "key": "schema",
+      "name": "Schema only",
+      "falseAccepts": 10,
+      "invalid": 12,
+      "falseRejects": 0,
+      "valid": 8,
+      "abstentions": 0,
+      "faRate": 0.8333333333333334,
+      "frRate": 0,
+      "consistent": 0,
+      "repeated": 0,
+      "misses": [
+        "challenge-v1#R-241#1",
+        "challenge-v1#R-242#1",
+        "challenge-v1#R-243#1",
+        "challenge-v1#R-244#1",
+        "challenge-v1#R-247#1",
+        "challenge-v1#R-251#1",
+        "challenge-v1#R-254#1",
+        "challenge-v1#R-256#1",
+        "challenge-v1#R-259#1",
+        "challenge-v1#R-260#1"
+      ]
+    },
+    {
+      "key": "policy",
+      "name": "Schema + decision",
+      "falseAccepts": 4,
+      "invalid": 12,
+      "falseRejects": 0,
+      "valid": 8,
+      "abstentions": 0,
+      "faRate": 0.3333333333333333,
+      "frRate": 0,
+      "consistent": 0,
+      "repeated": 0,
+      "misses": [
+        "challenge-v1#R-244#1",
+        "challenge-v1#R-256#1",
+        "challenge-v1#R-259#1",
+        "challenge-v1#R-260#1"
+      ]
+    },
+    {
+      "key": "accepted",
+      "name": "Decision + fields",
+      "falseAccepts": 2,
+      "invalid": 12,
+      "falseRejects": 0,
+      "valid": 8,
+      "abstentions": 0,
+      "faRate": 0.16666666666666666,
+      "frRate": 0,
+      "consistent": 0,
+      "repeated": 0,
+      "misses": [
+        "challenge-v1#R-259#1",
+        "challenge-v1#R-260#1"
+      ]
+    },
+    {
+      "key": "judge",
+      "name": "LLM judge",
+      "falseAccepts": 0,
+      "invalid": 12,
+      "falseRejects": 0,
+      "valid": 8,
+      "abstentions": 20,
+      "faRate": null,
+      "frRate": null,
+      "consistent": 0,
+      "repeated": 0,
+      "misses": []
+    },
+    {
+      "key": "hybrid",
+      "name": "Hybrid",
+      "falseAccepts": 0,
+      "invalid": 12,
+      "falseRejects": 0,
+      "valid": 8,
+      "abstentions": 10,
+      "faRate": null,
+      "frRate": null,
+      "consistent": 0,
+      "repeated": 0,
+      "misses": []
+    }
+  ],
+  "distinct": 12,
+  "unreviewed": 0,
+  "analyst": {
+    "latencyMs": {
+      "measured": 0,
+      "sum": null,
+      "mean": null
+    },
+    "costUSD": {
+      "measured": 0,
+      "sum": null,
+      "mean": null
+    },
+    "inputTokens": {
+      "measured": 0,
+      "sum": null,
+      "mean": null
+    },
+    "outputTokens": {
+      "measured": 0,
+      "sum": null,
+      "mean": null
+    }
+  },
+  "judging": {
+    "latencyMs": {
+      "measured": 0,
+      "sum": null,
+      "mean": null
+    },
+    "costUSD": {
+      "measured": 0,
+      "sum": null,
+      "mean": null
+    },
+    "inputTokens": {
+      "measured": 0,
+      "sum": null,
+      "mean": null
+    },
+    "outputTokens": {
+      "measured": 0,
+      "sum": null,
+      "mean": null
+    }
+  },
+  "responses": {
+    "ok": 20,
+    "timeout": 0,
+    "skipped": 0,
+    "malformed": 0,
+    "uncertain": 0
+  },
+  "judgments": {
+    "ok": 0,
+    "timeout": 0,
+    "skipped": 20,
+    "malformed": 0,
+    "uncertain": 0
+  }
+}
