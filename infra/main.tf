@@ -12,6 +12,15 @@ variable "reserve_two" {
   type    = bool
   default = false
 }
+variable "closes_on" {
+  # Last day the site is up (Toronto time). Move this date and apply to extend.
+  type    = string
+  default = "2027-01-17"
+  validation {
+    condition     = can(formatdate("YYYY", "${var.closes_on}T00:00:00Z"))
+    error_message = "Use YYYY-MM-DD."
+  }
+}
 variable "domain_name" {
   # A subdomain such as aegis.example.com. DNS is managed outside this stack.
   type    = string
@@ -26,7 +35,7 @@ provider "aws" {
   region              = local.region
   allowed_account_ids = [var.account_id]
   default_tags {
-    tags = { Project = "aegis-v2", Teardown = "2027-01-17" }
+    tags = { Project = "aegis-v2", Teardown = var.closes_on }
   }
 }
 locals {

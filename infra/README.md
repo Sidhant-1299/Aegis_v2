@@ -76,7 +76,7 @@ Expect 401 for every anonymous request. Verify login over HTTPS in a fresh priva
 
 ## Shutdown and removal by January 17, 2027, 17:00 Toronto
 
-This is a proposed manual deadline, not automated deletion. Stop earlier if access or costs look wrong. Reconfirm profile, region, account and the dedicated stack before every operation. For emergency shutdown, throttle Lambda to zero. Gateway requests may still cost money. Do not reapply the stack after shutdown. Export any runs you intend to keep before destruction.
+`close.tf` emails the owner at 09:00 Toronto time on `closes_on` and sets the function's concurrency to 0 at 23:59, so requests fail but data stays. The email needs a one-time confirmation from the inbox. To extend, change `closes_on` and apply. After it closes, any apply that includes the function reopens the site. Removing the resources is still manual, below. Stop earlier if access or costs look wrong. Reconfirm profile, region, account and the dedicated stack before every operation. For emergency shutdown, throttle Lambda to zero. Gateway requests may still cost money. Do not reapply the stack after shutdown. Export any runs you intend to keep before destruction.
 
 ```bash
 test "$AWS_REGION" = us-east-2 || exit 1

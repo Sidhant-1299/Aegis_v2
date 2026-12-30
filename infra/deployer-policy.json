@@ -40,7 +40,10 @@
         "iam:GetRolePolicy",
         "iam:DeleteRolePolicy"
       ],
-      "Resource": "arn:aws:iam::ACCOUNT_ID:role/aegis-v2-reader"
+      "Resource": [
+        "arn:aws:iam::ACCOUNT_ID:role/aegis-v2-reader",
+        "arn:aws:iam::ACCOUNT_ID:role/aegis-v2-closer"
+      ]
     },
     {
       "Sid": "PassRoleToLambdaOnly",
@@ -150,6 +153,54 @@
         "budgets:UntagResource"
       ],
       "Resource": "arn:aws:budgets::ACCOUNT_ID:budget/aegis-v2-account"
+    },
+    {
+      "Sid": "PassRoleToSchedulerOnly",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::ACCOUNT_ID:role/aegis-v2-closer",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "scheduler.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "CloseSchedules",
+      "Effect": "Allow",
+      "Action": [
+        "scheduler:CreateSchedule",
+        "scheduler:GetSchedule",
+        "scheduler:UpdateSchedule",
+        "scheduler:DeleteSchedule"
+      ],
+      "Resource": "arn:aws:scheduler:us-east-2:ACCOUNT_ID:schedule/default/aegis-v2-*"
+    },
+    {
+      "Sid": "OwnerTopic",
+      "Effect": "Allow",
+      "Action": [
+        "sns:CreateTopic",
+        "sns:GetTopicAttributes",
+        "sns:SetTopicAttributes",
+        "sns:DeleteTopic",
+        "sns:TagResource",
+        "sns:UntagResource",
+        "sns:ListTagsForResource",
+        "sns:Subscribe",
+        "sns:ListSubscriptionsByTopic"
+      ],
+      "Resource": "arn:aws:sns:us-east-2:ACCOUNT_ID:aegis-v2-owner"
+    },
+    {
+      "Sid": "TopicSubscriptions",
+      "Effect": "Allow",
+      "Action": [
+        "sns:GetSubscriptionAttributes",
+        "sns:SetSubscriptionAttributes",
+        "sns:Unsubscribe"
+      ],
+      "Resource": "*"
     }
   ]
 }
