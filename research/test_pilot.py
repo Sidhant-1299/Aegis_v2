@@ -12,7 +12,7 @@ class TestPilot(unittest.TestCase):
             self.assertEqual(decide(evidence(s)),s[-1])
     def snapshot(self,d):
         e=dict(passed=61,total=61,critical=0,qa=True,age=1)
-        rows=[dict(repo='o/app',tag=t,evidence=x,sources=['https://example.com/'+t]) for t,x in
+        rows=[dict(repo='o/zebra',tag=t,evidence=x,sources=['https://example.com/'+t]) for t,x in
               [('v1',e),('v2',dict(e)),('v3',dict(e,critical=1))]]
         f=Path(d)/'snap.json'
         f.write_text(json.dumps(dict(snapshots=rows)))
@@ -24,7 +24,8 @@ class TestPilot(unittest.TestCase):
             f=Path(d)/'real'
             start(f,snapshot=self.snapshot(d))
             prompts=(f/'prompts.json').read_text()
-            for hidden in ('app','v1','example.com','reference'):
+            self.assertIn('not an individual test',prompts)
+            for hidden in ('zebra','v1','example.com','reference'):
                 self.assertNotIn(hidden,prompts)
     def test_real_roundtrip_and_changed_snapshot(self):
         with tempfile.TemporaryDirectory() as d:
@@ -42,12 +43,14 @@ class TestPilot(unittest.TestCase):
             snap.write_text(original)
             freeze(f)
             r=read(f/'review.json')
+            self.assertIn('Not a QA team',r[0]['fields']['qa'])
+            self.assertIn('fields',read(f/'judge-prompts.json')[0])
             r[0].update(referenceDecision='HOLD',valid=True,note='Agrees')
             (f/'review.json').write_text(json.dumps(r))
             finish(f)
             run=read(f/'run.json')
             self.assertEqual(run['meta']['dataset'],'github-snap')
-            self.assertEqual(run['items'][1]['name'],'app v3')
+            self.assertEqual(run['items'][1]['name'],'zebra v3')
             self.assertTrue(run['items'][1]['valid'])
     def test_uncertainty(self):
         self.assertEqual(parse(dict(status='ok',raw=dict(correct=True,supported=None,reason='Unclear')),True)['status'],'uncertain')

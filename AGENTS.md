@@ -58,8 +58,9 @@ terraform -chdir=infra fmt -check && terraform -chdir=infra validate
 `python3 -I research/capture.py research/real/snapshots-YYYY-MM-DD.json` (needs `gh auth login`).
 GitHub keeps check results for 90 days at most, so never overwrite or delete a snapshot file.
 
-The 2026-12-30 snapshot has 37 releases (16 SHIP, 13 HOLD, 8 REVIEW by policy). Fields are proxies,
-defined in the file's `proxies` key. Only 28 evidence sets are distinct; report 28 cases, not 37. Weak points:
+Use `snapshots-2026-12-30-v2.json`: 37 releases (16 SHIP, 14 HOLD, 7 REVIEW by policy). The file without `-v2`
+is superseded: it missed reruns, later reviews and reopened issues (found in review). Fields are proxies,
+defined in the file's `proxies` key. Only 29 evidence sets are distinct; report 29 cases, not 37. Weak points:
 
 - Pass rate counts CI jobs completed by publish time. Grafana runs most checks afterwards (9-16 counted).
 - Blocker counts use today's labels, not the labels at publish time.
@@ -76,6 +77,9 @@ defined in the file's `proxies` key. Only 28 evidence sets are distinct; report 
 - [ ] Test live revocation of a guest (covered by unit tests only)
 - [x] Reminder email 09:00 and shutdown 23:59 Toronto time on `closes_on` (2027-01-17) are live and the email
   subscription is confirmed. Shutdown tested with a temporary schedule on 2026-12-30 (site returned 503).
+- [ ] Owner: create `aegis-v2-boundary` and update the deployer policy (see `infra/README.md`). Until then the
+  live roles have no boundary and the next apply fails safely
+- [ ] Deploy the session-signing fix in `server/http.mjs` (merged, not live)
 - [ ] After it closes: any later apply reopens the site; run the destroy plan to remove everything
 - [x] `pilot.py start --snapshot` builds prompts from real evidence, one case per distinct evidence set
 - [ ] Owner: Anthropic credentials and spending approval; run analyst and judge

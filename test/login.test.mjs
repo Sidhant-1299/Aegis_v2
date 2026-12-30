@@ -110,3 +110,26 @@ test("sessions expire, can be revoked and cannot be edited", async () => {
   delete users.guest;
   assert.equal(await open(fresh), 401);
 });
+
+test("an old code cannot get a session signed with a replacement digest", async () => {
+  const old = randomBytes(32).toString("base64url");
+  const next = digest(randomBytes(32).toString("base64url"));
+  let reads = 0;
+  const handler = createHandler({
+    store: {},
+    assets: { "/": ["private", "text/html"] },
+    load: async () => ({ guest: reads++ ? next : digest(old) }),
+  });
+  const call = (path, method, extra) =>
+    handler({
+      rawPath: path,
+      headers: {},
+      requestContext: { http: { method } },
+      ...extra,
+    });
+  const body = new URLSearchParams({ user: "guest", password: old }).toString();
+  const res = await call("/login", "POST", { body });
+  assert.equal(reads, 1);
+  const cookie = res.cookies[0].split(";")[0];
+  assert.equal((await call("/", "GET", { cookies: [cookie] })).statusCode, 401);
+});

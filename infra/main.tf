@@ -39,8 +39,10 @@ provider "aws" {
   }
 }
 locals {
-  name      = "aegis-v2"
-  region    = "us-east-2"
+  name   = "aegis-v2"
+  region = "us-east-2"
+  # Created by an account admin from boundary-policy.json; the deployer cannot change it.
+  boundary  = "arn:aws:iam::${var.account_id}:policy/aegis-v2-boundary"
   parameter = "/aegis-v2/reviewers"
 }
 resource "aws_dynamodb_table" "runs" {
@@ -62,8 +64,9 @@ resource "aws_cloudwatch_log_group" "logs" {
   retention_in_days = 7
 }
 resource "aws_iam_role" "reader" {
-  name               = "aegis-v2-reader"
-  assume_role_policy = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Principal = { Service = "lambda.amazonaws.com" }, Action = "sts:AssumeRole" }] })
+  name                 = "aegis-v2-reader"
+  permissions_boundary = local.boundary
+  assume_role_policy   = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Principal = { Service = "lambda.amazonaws.com" }, Action = "sts:AssumeRole" }] })
 }
 resource "aws_iam_role_policy" "read" {
   name = "aegis-read"

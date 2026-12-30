@@ -46,6 +46,10 @@ The domain is optional and uses external DNS, so it takes two plans:
 
 Pass both variables on every later plan, including the destroy plan.
 
+## Deployer permissions
+
+An account admin creates two IAM policies, replacing `ACCOUNT_ID` in both: `aegis-v2-boundary` from `boundary-policy.json`, then the deployer policy from `deployer-policy.json`. The boundary caps what the two service roles can ever do, and the deployer can only grant role permissions while it is attached. Do not give the deployer rights to edit the boundary.
+
 ## Cost review before any apply
 
 US$50 is the monthly budget the owner chose. Account-wide ACTUAL alerts trigger above US$10, $25 and $50. They may lag, count unrelated usage and cannot stop charges. The stage targets 2 requests/second with burst 8. Throttling is best effort. Even rejected traffic can incur invocation charges. At a sustained 2 requests/second for 30 days, there would be about 5.18 million requests. Disable promptly when reviews end.

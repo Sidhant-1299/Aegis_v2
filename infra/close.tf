@@ -10,7 +10,8 @@ resource "aws_sns_topic_subscription" "owner" {
   endpoint  = var.alert_email
 }
 resource "aws_iam_role" "closer" {
-  name = "${local.name}-closer"
+  name                 = "${local.name}-closer"
+  permissions_boundary = local.boundary
   assume_role_policy = jsonencode({ Version = "2012-10-17", Statement = [{
     Effect    = "Allow", Principal = { Service = "scheduler.amazonaws.com" }, Action = "sts:AssumeRole",
     Condition = { StringEquals = { "aws:SourceAccount" = var.account_id } }

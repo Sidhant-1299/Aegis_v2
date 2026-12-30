@@ -1,0 +1,982 @@
+{
+  "capturedAt": "2026-12-30T23:31:06.030456+00:00",
+  "proxies": {
+    "passed_total": "CI check runs on the tagged commit completed by publish time: success / (success + failure + timed_out). The last attempt of each job by then. Jobs, not individual tests. Skipped, cancelled and neutral runs are excluded. Commit statuses are not counted.",
+    "critical": "Issues open at publish time, rebuilt from close and reopen events, that carry the blocker label today.",
+    "qa": "Review of the pull request behind the tagged commit, by publish time: true if approved, false if changes were requested, else null.",
+    "age": "Hours from the last counted check to publish time, rounded up."
+  },
+  "snapshots": [
+    {
+      "repo": "prometheus/prometheus",
+      "tag": "v3.17.0",
+      "sha": "09044a3c117f4690a75518ae0ef591a9c7181939",
+      "publishedAt": "2026-12-11T09:08:54Z",
+      "evidence": {
+        "passed": 66,
+        "total": 66,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 14,
+          "success": 66
+        },
+        "checksAfterPublish": 1,
+        "blockerLabel": "priority/P0"
+      },
+      "sources": [
+        "https://github.com/prometheus/prometheus/releases/tag/v3.17.0",
+        "https://github.com/prometheus/prometheus/commit/09044a3c117f4690a75518ae0ef591a9c7181939/checks",
+        "https://github.com/prometheus/prometheus/issues?q=label%3A%22priority%2FP0%22"
+      ]
+    },
+    {
+      "repo": "prometheus/prometheus",
+      "tag": "v3.13.7",
+      "sha": "8d4afb1da02452495817b84b30206c3ef13415e2",
+      "publishedAt": "2026-12-09T17:47:15Z",
+      "evidence": {
+        "passed": 61,
+        "total": 61,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 14,
+          "success": 61
+        },
+        "checksAfterPublish": 0,
+        "blockerLabel": "priority/P0"
+      },
+      "sources": [
+        "https://github.com/prometheus/prometheus/releases/tag/v3.13.7",
+        "https://github.com/prometheus/prometheus/commit/8d4afb1da02452495817b84b30206c3ef13415e2/checks",
+        "https://github.com/prometheus/prometheus/issues?q=label%3A%22priority%2FP0%22"
+      ]
+    },
+    {
+      "repo": "prometheus/prometheus",
+      "tag": "v3.17.0-rc.1",
+      "sha": "1c396fccd1d4def4277ad3e03e0bb3ecead57730",
+      "publishedAt": "2026-12-08T16:29:04Z",
+      "evidence": {
+        "passed": 66,
+        "total": 67,
+        "critical": 0,
+        "qa": true,
+        "age": 2
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 14,
+          "success": 66,
+          "failure": 1
+        },
+        "checksAfterPublish": 0,
+        "blockerLabel": "priority/P0"
+      },
+      "sources": [
+        "https://github.com/prometheus/prometheus/releases/tag/v3.17.0-rc.1",
+        "https://github.com/prometheus/prometheus/commit/1c396fccd1d4def4277ad3e03e0bb3ecead57730/checks",
+        "https://github.com/prometheus/prometheus/issues?q=label%3A%22priority%2FP0%22"
+      ]
+    },
+    {
+      "repo": "prometheus/prometheus",
+      "tag": "v3.13.6",
+      "sha": "4f35c36be6cf41ae6d414340bc0c40ffb049a909",
+      "publishedAt": "2026-12-03T09:50:22Z",
+      "evidence": {
+        "passed": 61,
+        "total": 61,
+        "critical": 0,
+        "qa": true,
+        "age": 2
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 14,
+          "success": 61
+        },
+        "checksAfterPublish": 0,
+        "blockerLabel": "priority/P0"
+      },
+      "sources": [
+        "https://github.com/prometheus/prometheus/releases/tag/v3.13.6",
+        "https://github.com/prometheus/prometheus/commit/4f35c36be6cf41ae6d414340bc0c40ffb049a909/checks",
+        "https://github.com/prometheus/prometheus/issues?q=label%3A%22priority%2FP0%22"
+      ]
+    },
+    {
+      "repo": "prometheus/prometheus",
+      "tag": "v3.17.0-rc.0",
+      "sha": "a94b59fbdf6463e5291d5eb0414d9b90159523f0",
+      "publishedAt": "2026-12-01T14:55:51Z",
+      "evidence": {
+        "passed": 48,
+        "total": 48,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 9,
+          "success": 48
+        },
+        "checksAfterPublish": 24,
+        "blockerLabel": "priority/P0"
+      },
+      "sources": [
+        "https://github.com/prometheus/prometheus/releases/tag/v3.17.0-rc.0",
+        "https://github.com/prometheus/prometheus/commit/a94b59fbdf6463e5291d5eb0414d9b90159523f0/checks",
+        "https://github.com/prometheus/prometheus/issues?q=label%3A%22priority%2FP0%22"
+      ]
+    },
+    {
+      "repo": "prometheus/prometheus",
+      "tag": "v3.16.0",
+      "sha": "e2e28adeee2c5883d000fc82aca6008cfbf7e96d",
+      "publishedAt": "2026-11-05T16:06:52Z",
+      "evidence": {
+        "passed": 50,
+        "total": 50,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 10,
+          "success": 50
+        },
+        "checksAfterPublish": 26,
+        "blockerLabel": "priority/P0"
+      },
+      "sources": [
+        "https://github.com/prometheus/prometheus/releases/tag/v3.16.0",
+        "https://github.com/prometheus/prometheus/commit/e2e28adeee2c5883d000fc82aca6008cfbf7e96d/checks",
+        "https://github.com/prometheus/prometheus/issues?q=label%3A%22priority%2FP0%22"
+      ]
+    },
+    {
+      "repo": "prometheus/prometheus",
+      "tag": "v3.16.0-rc.4",
+      "sha": "12d8b92282ab9430f9b35400be4315a716832893",
+      "publishedAt": "2026-11-03T19:23:03Z",
+      "evidence": {
+        "passed": 48,
+        "total": 48,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 9,
+          "success": 48
+        },
+        "checksAfterPublish": 24,
+        "blockerLabel": "priority/P0"
+      },
+      "sources": [
+        "https://github.com/prometheus/prometheus/releases/tag/v3.16.0-rc.4",
+        "https://github.com/prometheus/prometheus/commit/12d8b92282ab9430f9b35400be4315a716832893/checks",
+        "https://github.com/prometheus/prometheus/issues?q=label%3A%22priority%2FP0%22"
+      ]
+    },
+    {
+      "repo": "prometheus/prometheus",
+      "tag": "v3.16.0-rc.2",
+      "sha": "e5102713ab342720d4be1914ccb44bf1eb9b19a5",
+      "publishedAt": "2026-10-28T16:47:18Z",
+      "evidence": {
+        "passed": 47,
+        "total": 48,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 9,
+          "success": 47,
+          "failure": 1
+        },
+        "checksAfterPublish": 24,
+        "blockerLabel": "priority/P0"
+      },
+      "sources": [
+        "https://github.com/prometheus/prometheus/releases/tag/v3.16.0-rc.2",
+        "https://github.com/prometheus/prometheus/commit/e5102713ab342720d4be1914ccb44bf1eb9b19a5/checks",
+        "https://github.com/prometheus/prometheus/issues?q=label%3A%22priority%2FP0%22"
+      ]
+    },
+    {
+      "repo": "prometheus/prometheus",
+      "tag": "v3.15.1",
+      "sha": "bae3eced0a5369e050e83ea73bc381d7c4b1a719",
+      "publishedAt": "2026-10-21T16:15:57Z",
+      "evidence": {
+        "passed": 66,
+        "total": 67,
+        "critical": 0,
+        "qa": true,
+        "age": 2
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 14,
+          "success": 66,
+          "failure": 1
+        },
+        "checksAfterPublish": 5,
+        "blockerLabel": "priority/P0"
+      },
+      "sources": [
+        "https://github.com/prometheus/prometheus/releases/tag/v3.15.1",
+        "https://github.com/prometheus/prometheus/commit/bae3eced0a5369e050e83ea73bc381d7c4b1a719/checks",
+        "https://github.com/prometheus/prometheus/issues?q=label%3A%22priority%2FP0%22"
+      ]
+    },
+    {
+      "repo": "prometheus/prometheus",
+      "tag": "v3.13.5",
+      "sha": "f497435984d1ca1d84cda5ed309387ac2eb1f8f6",
+      "publishedAt": "2026-10-21T12:06:36Z",
+      "evidence": {
+        "passed": 61,
+        "total": 61,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 14,
+          "success": 61
+        },
+        "checksAfterPublish": 0,
+        "blockerLabel": "priority/P0"
+      },
+      "sources": [
+        "https://github.com/prometheus/prometheus/releases/tag/v3.13.5",
+        "https://github.com/prometheus/prometheus/commit/f497435984d1ca1d84cda5ed309387ac2eb1f8f6/checks",
+        "https://github.com/prometheus/prometheus/issues?q=label%3A%22priority%2FP0%22"
+      ]
+    },
+    {
+      "repo": "apache/airflow",
+      "tag": "3.4.1",
+      "sha": "d598b0dce41b5718769a4162c76da183246ab84b",
+      "publishedAt": "2026-12-14T12:49:14Z",
+      "evidence": {
+        "passed": 192,
+        "total": 193,
+        "critical": 1,
+        "qa": true,
+        "age": 73
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 139,
+          "failure": 1,
+          "success": 192,
+          "neutral": 1,
+          "cancelled": 1
+        },
+        "checksAfterPublish": 0,
+        "blockerLabel": "priority:critical"
+      },
+      "sources": [
+        "https://github.com/apache/airflow/releases/tag/3.4.1",
+        "https://github.com/apache/airflow/commit/d598b0dce41b5718769a4162c76da183246ab84b/checks",
+        "https://github.com/apache/airflow/issues?q=label%3A%22priority%3Acritical%22"
+      ]
+    },
+    {
+      "repo": "apache/airflow",
+      "tag": "ts-sdk/1.0.0",
+      "sha": "0ba536620ea09de9b00e32c34ae8e57e67ec8b8f",
+      "publishedAt": "2026-11-13T09:01:10Z",
+      "evidence": {
+        "passed": 2,
+        "total": 2,
+        "critical": 1,
+        "qa": null,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "success": 2
+        },
+        "checksAfterPublish": 0,
+        "blockerLabel": "priority:critical"
+      },
+      "sources": [
+        "https://github.com/apache/airflow/releases/tag/ts-sdk/1.0.0",
+        "https://github.com/apache/airflow/commit/0ba536620ea09de9b00e32c34ae8e57e67ec8b8f/checks",
+        "https://github.com/apache/airflow/issues?q=label%3A%22priority%3Acritical%22"
+      ]
+    },
+    {
+      "repo": "apache/airflow",
+      "tag": "java-sdk/1.0.0",
+      "sha": "499f3b064921946129b3f69a51370de00e1179f5",
+      "publishedAt": "2026-11-13T08:35:16Z",
+      "evidence": {
+        "passed": 61,
+        "total": 62,
+        "critical": 1,
+        "qa": true,
+        "age": 166
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 32,
+          "failure": 1,
+          "success": 61,
+          "cancelled": 26
+        },
+        "checksAfterPublish": 3,
+        "blockerLabel": "priority:critical"
+      },
+      "sources": [
+        "https://github.com/apache/airflow/releases/tag/java-sdk/1.0.0",
+        "https://github.com/apache/airflow/commit/499f3b064921946129b3f69a51370de00e1179f5/checks",
+        "https://github.com/apache/airflow/issues?q=label%3A%22priority%3Acritical%22"
+      ]
+    },
+    {
+      "repo": "apache/airflow",
+      "tag": "go-sdk/v1.0.0",
+      "sha": "a264c38fdd66c0239e01357ddd72e9631a4bcbb7",
+      "publishedAt": "2026-11-13T09:25:44Z",
+      "evidence": {
+        "passed": 32,
+        "total": 32,
+        "critical": 1,
+        "qa": null,
+        "age": 170
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 38,
+          "success": 32,
+          "cancelled": 7
+        },
+        "checksAfterPublish": 0,
+        "blockerLabel": "priority:critical"
+      },
+      "sources": [
+        "https://github.com/apache/airflow/releases/tag/go-sdk/v1.0.0",
+        "https://github.com/apache/airflow/commit/a264c38fdd66c0239e01357ddd72e9631a4bcbb7/checks",
+        "https://github.com/apache/airflow/issues?q=label%3A%22priority%3Acritical%22"
+      ]
+    },
+    {
+      "repo": "apache/airflow",
+      "tag": "3.4.0",
+      "sha": "619a787ac81e8b7c8a9102fc78e3f0b00625d04e",
+      "publishedAt": "2026-11-06T13:08:22Z",
+      "evidence": {
+        "passed": 224,
+        "total": 224,
+        "critical": 1,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "success": 224,
+          "skipped": 114,
+          "neutral": 1
+        },
+        "checksAfterPublish": 0,
+        "blockerLabel": "priority:critical"
+      },
+      "sources": [
+        "https://github.com/apache/airflow/releases/tag/3.4.0",
+        "https://github.com/apache/airflow/commit/619a787ac81e8b7c8a9102fc78e3f0b00625d04e/checks",
+        "https://github.com/apache/airflow/issues?q=label%3A%22priority%3Acritical%22"
+      ]
+    },
+    {
+      "repo": "pandas-dev/pandas",
+      "tag": "v3.1.2",
+      "sha": "c00460c6f8607524c07f0b506fb232256e1dded2",
+      "publishedAt": "2026-11-30T18:03:38Z",
+      "evidence": {
+        "passed": 105,
+        "total": 105,
+        "critical": 0,
+        "qa": null,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "success": 105,
+          "skipped": 6
+        },
+        "checksAfterPublish": 0,
+        "blockerLabel": "Blocker"
+      },
+      "sources": [
+        "https://github.com/pandas-dev/pandas/releases/tag/v3.1.2",
+        "https://github.com/pandas-dev/pandas/commit/c00460c6f8607524c07f0b506fb232256e1dded2/checks",
+        "https://github.com/pandas-dev/pandas/issues?q=label%3A%22Blocker%22"
+      ]
+    },
+    {
+      "repo": "pandas-dev/pandas",
+      "tag": "v3.1.1",
+      "sha": "3dcc6fbbbebc5e85dd3e83fe49b382ca7735cae1",
+      "publishedAt": "2026-11-04T15:46:25Z",
+      "evidence": {
+        "passed": 105,
+        "total": 105,
+        "critical": 0,
+        "qa": null,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "success": 105,
+          "skipped": 6
+        },
+        "checksAfterPublish": 0,
+        "blockerLabel": "Blocker"
+      },
+      "sources": [
+        "https://github.com/pandas-dev/pandas/releases/tag/v3.1.1",
+        "https://github.com/pandas-dev/pandas/commit/3dcc6fbbbebc5e85dd3e83fe49b382ca7735cae1/checks",
+        "https://github.com/pandas-dev/pandas/issues?q=label%3A%22Blocker%22"
+      ]
+    },
+    {
+      "repo": "pandas-dev/pandas",
+      "tag": "v3.1.0",
+      "sha": "c6f46769b808eb60218189d089dd67841b44f1b9",
+      "publishedAt": "2026-10-22T13:20:42Z",
+      "evidence": {
+        "passed": 128,
+        "total": 128,
+        "critical": 0,
+        "qa": null,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "success": 128,
+          "skipped": 6
+        },
+        "checksAfterPublish": 0,
+        "blockerLabel": "Blocker"
+      },
+      "sources": [
+        "https://github.com/pandas-dev/pandas/releases/tag/v3.1.0",
+        "https://github.com/pandas-dev/pandas/commit/c6f46769b808eb60218189d089dd67841b44f1b9/checks",
+        "https://github.com/pandas-dev/pandas/issues?q=label%3A%22Blocker%22"
+      ]
+    },
+    {
+      "repo": "grafana/grafana",
+      "tag": "v13.4.1",
+      "sha": "fe71560c5b99cec28dd57b2ebd72aae7bdd6212b",
+      "publishedAt": "2026-12-22T14:37:00Z",
+      "evidence": {
+        "passed": 9,
+        "total": 9,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 12,
+          "success": 9
+        },
+        "checksAfterPublish": 243,
+        "blockerLabel": "prio/critical"
+      },
+      "sources": [
+        "https://github.com/grafana/grafana/releases/tag/v13.4.1",
+        "https://github.com/grafana/grafana/commit/fe71560c5b99cec28dd57b2ebd72aae7bdd6212b/checks",
+        "https://github.com/grafana/grafana/issues?q=label%3A%22prio%2Fcritical%22"
+      ]
+    },
+    {
+      "repo": "grafana/grafana",
+      "tag": "v13.3.4",
+      "sha": "e0196caa3523763c2951049ad9ee5fe74c2bae7e",
+      "publishedAt": "2026-12-22T14:37:02Z",
+      "evidence": {
+        "passed": 9,
+        "total": 9,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 64,
+          "success": 9
+        },
+        "checksAfterPublish": 247,
+        "blockerLabel": "prio/critical"
+      },
+      "sources": [
+        "https://github.com/grafana/grafana/releases/tag/v13.3.4",
+        "https://github.com/grafana/grafana/commit/e0196caa3523763c2951049ad9ee5fe74c2bae7e/checks",
+        "https://github.com/grafana/grafana/issues?q=label%3A%22prio%2Fcritical%22"
+      ]
+    },
+    {
+      "repo": "grafana/grafana",
+      "tag": "v13.2.9",
+      "sha": "f90462b4df7762d4c6b5b2d7216dca927829c919",
+      "publishedAt": "2026-12-22T14:36:49Z",
+      "evidence": {
+        "passed": 10,
+        "total": 10,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 64,
+          "success": 10
+        },
+        "checksAfterPublish": 283,
+        "blockerLabel": "prio/critical"
+      },
+      "sources": [
+        "https://github.com/grafana/grafana/releases/tag/v13.2.9",
+        "https://github.com/grafana/grafana/commit/f90462b4df7762d4c6b5b2d7216dca927829c919/checks",
+        "https://github.com/grafana/grafana/issues?q=label%3A%22prio%2Fcritical%22"
+      ]
+    },
+    {
+      "repo": "grafana/grafana",
+      "tag": "v13.1.13",
+      "sha": "010505766bf14d22c5297fec5eb90e74ebc62398",
+      "publishedAt": "2026-12-22T18:05:42Z",
+      "evidence": {
+        "passed": 10,
+        "total": 10,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 66,
+          "success": 10
+        },
+        "checksAfterPublish": 271,
+        "blockerLabel": "prio/critical"
+      },
+      "sources": [
+        "https://github.com/grafana/grafana/releases/tag/v13.1.13",
+        "https://github.com/grafana/grafana/commit/010505766bf14d22c5297fec5eb90e74ebc62398/checks",
+        "https://github.com/grafana/grafana/issues?q=label%3A%22prio%2Fcritical%22"
+      ]
+    },
+    {
+      "repo": "grafana/grafana",
+      "tag": "v13.0.16",
+      "sha": "e49e3a288c7718391ccc887c9900be086cb1bd82",
+      "publishedAt": "2026-12-22T14:33:15Z",
+      "evidence": {
+        "passed": 10,
+        "total": 10,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 64,
+          "success": 10
+        },
+        "checksAfterPublish": 266,
+        "blockerLabel": "prio/critical"
+      },
+      "sources": [
+        "https://github.com/grafana/grafana/releases/tag/v13.0.16",
+        "https://github.com/grafana/grafana/commit/e49e3a288c7718391ccc887c9900be086cb1bd82/checks",
+        "https://github.com/grafana/grafana/issues?q=label%3A%22prio%2Fcritical%22"
+      ]
+    },
+    {
+      "repo": "grafana/grafana",
+      "tag": "v12.4.18",
+      "sha": "390d8a7a489f0e379d5a33445613fb5225f8a0f8",
+      "publishedAt": "2026-12-22T14:28:19Z",
+      "evidence": {
+        "passed": 16,
+        "total": 16,
+        "critical": 0,
+        "qa": true,
+        "age": 0
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 48,
+          "success": 16
+        },
+        "checksAfterPublish": 198,
+        "blockerLabel": "prio/critical"
+      },
+      "sources": [
+        "https://github.com/grafana/grafana/releases/tag/v12.4.18",
+        "https://github.com/grafana/grafana/commit/390d8a7a489f0e379d5a33445613fb5225f8a0f8/checks",
+        "https://github.com/grafana/grafana/issues?q=label%3A%22prio%2Fcritical%22"
+      ]
+    },
+    {
+      "repo": "grafana/grafana",
+      "tag": "v13.4.0",
+      "sha": "4382f47d9e675888cc1d547a3c6dd559b255a358",
+      "publishedAt": "2026-12-08T15:30:18Z",
+      "evidence": {
+        "passed": 12,
+        "total": 12,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 12,
+          "success": 12
+        },
+        "checksAfterPublish": 216,
+        "blockerLabel": "prio/critical"
+      },
+      "sources": [
+        "https://github.com/grafana/grafana/releases/tag/v13.4.0",
+        "https://github.com/grafana/grafana/commit/4382f47d9e675888cc1d547a3c6dd559b255a358/checks",
+        "https://github.com/grafana/grafana/issues?q=label%3A%22prio%2Fcritical%22"
+      ]
+    },
+    {
+      "repo": "grafana/grafana",
+      "tag": "v13.3.3",
+      "sha": "be3ef9bf2478a57554780558bf5100fa0a4854c5",
+      "publishedAt": "2026-12-08T15:26:47Z",
+      "evidence": {
+        "passed": 12,
+        "total": 12,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 64,
+          "success": 12
+        },
+        "checksAfterPublish": 246,
+        "blockerLabel": "prio/critical"
+      },
+      "sources": [
+        "https://github.com/grafana/grafana/releases/tag/v13.3.3",
+        "https://github.com/grafana/grafana/commit/be3ef9bf2478a57554780558bf5100fa0a4854c5/checks",
+        "https://github.com/grafana/grafana/issues?q=label%3A%22prio%2Fcritical%22"
+      ]
+    },
+    {
+      "repo": "grafana/grafana",
+      "tag": "v13.2.8",
+      "sha": "db943fe6f93c5dcb22699c02e4afa046369dd8cf",
+      "publishedAt": "2026-12-08T15:20:54Z",
+      "evidence": {
+        "passed": 13,
+        "total": 13,
+        "critical": 0,
+        "qa": true,
+        "age": 0
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 64,
+          "success": 13
+        },
+        "checksAfterPublish": 266,
+        "blockerLabel": "prio/critical"
+      },
+      "sources": [
+        "https://github.com/grafana/grafana/releases/tag/v13.2.8",
+        "https://github.com/grafana/grafana/commit/db943fe6f93c5dcb22699c02e4afa046369dd8cf/checks",
+        "https://github.com/grafana/grafana/issues?q=label%3A%22prio%2Fcritical%22"
+      ]
+    },
+    {
+      "repo": "grafana/grafana",
+      "tag": "v13.1.12",
+      "sha": "fee7d6935382b938e18ab76ac8d73065db8d25dd",
+      "publishedAt": "2026-12-08T15:16:36Z",
+      "evidence": {
+        "passed": 12,
+        "total": 15,
+        "critical": 0,
+        "qa": true,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "skipped": 66,
+          "success": 12,
+          "failure": 3
+        },
+        "checksAfterPublish": 260,
+        "blockerLabel": "prio/critical"
+      },
+      "sources": [
+        "https://github.com/grafana/grafana/releases/tag/v13.1.12",
+        "https://github.com/grafana/grafana/commit/fee7d6935382b938e18ab76ac8d73065db8d25dd/checks",
+        "https://github.com/grafana/grafana/issues?q=label%3A%22prio%2Fcritical%22"
+      ]
+    },
+    {
+      "repo": "vitejs/vite",
+      "tag": "v8.5.0-beta.0",
+      "sha": "532716776412666f8f05de6c87fd114fe9241bf0",
+      "publishedAt": "2026-12-24T11:07:08Z",
+      "evidence": {
+        "passed": 6,
+        "total": 7,
+        "critical": 0,
+        "qa": null,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "success": 6,
+          "failure": 1
+        },
+        "checksAfterPublish": 14,
+        "blockerLabel": "p5-urgent"
+      },
+      "sources": [
+        "https://github.com/vitejs/vite/releases/tag/v8.5.0-beta.0",
+        "https://github.com/vitejs/vite/commit/532716776412666f8f05de6c87fd114fe9241bf0/checks",
+        "https://github.com/vitejs/vite/issues?q=label%3A%22p5-urgent%22"
+      ]
+    },
+    {
+      "repo": "vitejs/vite",
+      "tag": "v8.4.6",
+      "sha": "b7d48ab6fa701064221b49f1fb1c4bd653b5af9b",
+      "publishedAt": "2026-12-24T05:12:18Z",
+      "evidence": {
+        "passed": 10,
+        "total": 11,
+        "critical": 0,
+        "qa": null,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "success": 10,
+          "failure": 1
+        },
+        "checksAfterPublish": 12,
+        "blockerLabel": "p5-urgent"
+      },
+      "sources": [
+        "https://github.com/vitejs/vite/releases/tag/v8.4.6",
+        "https://github.com/vitejs/vite/commit/b7d48ab6fa701064221b49f1fb1c4bd653b5af9b/checks",
+        "https://github.com/vitejs/vite/issues?q=label%3A%22p5-urgent%22"
+      ]
+    },
+    {
+      "repo": "vitejs/vite",
+      "tag": "plugin-legacy@8.2.7",
+      "sha": "9bf54fbb0d5b51cafc6032c589d466df2a3f1021",
+      "publishedAt": "2026-12-22T10:39:51Z",
+      "evidence": {
+        "passed": 6,
+        "total": 6,
+        "critical": 0,
+        "qa": null,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "success": 6
+        },
+        "checksAfterPublish": 17,
+        "blockerLabel": "p5-urgent"
+      },
+      "sources": [
+        "https://github.com/vitejs/vite/releases/tag/plugin-legacy%408.2.7",
+        "https://github.com/vitejs/vite/commit/9bf54fbb0d5b51cafc6032c589d466df2a3f1021/checks",
+        "https://github.com/vitejs/vite/issues?q=label%3A%22p5-urgent%22"
+      ]
+    },
+    {
+      "repo": "vitejs/vite",
+      "tag": "plugin-legacy@6.1.2",
+      "sha": "2073ab21ea02ed872f67e0c9c1c96a825820866e",
+      "publishedAt": "2026-12-22T10:41:38Z",
+      "evidence": {
+        "passed": 1,
+        "total": 1,
+        "critical": 0,
+        "qa": null,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "success": 1
+        },
+        "checksAfterPublish": 10,
+        "blockerLabel": "p5-urgent"
+      },
+      "sources": [
+        "https://github.com/vitejs/vite/releases/tag/plugin-legacy%406.1.2",
+        "https://github.com/vitejs/vite/commit/2073ab21ea02ed872f67e0c9c1c96a825820866e/checks",
+        "https://github.com/vitejs/vite/issues?q=label%3A%22p5-urgent%22"
+      ]
+    },
+    {
+      "repo": "vitejs/vite",
+      "tag": "v8.4.5",
+      "sha": "1fe551f1c791a0495f9a32ad041f88d9a4680203",
+      "publishedAt": "2026-12-21T08:22:18Z",
+      "evidence": {
+        "passed": 11,
+        "total": 12,
+        "critical": 0,
+        "qa": null,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "success": 11,
+          "failure": 1
+        },
+        "checksAfterPublish": 4,
+        "blockerLabel": "p5-urgent"
+      },
+      "sources": [
+        "https://github.com/vitejs/vite/releases/tag/v8.4.5",
+        "https://github.com/vitejs/vite/commit/1fe551f1c791a0495f9a32ad041f88d9a4680203/checks",
+        "https://github.com/vitejs/vite/issues?q=label%3A%22p5-urgent%22"
+      ]
+    },
+    {
+      "repo": "vitejs/vite",
+      "tag": "plugin-legacy@8.2.6",
+      "sha": "96420fef00e2cd86f0bf9a0baacfd01132638eb5",
+      "publishedAt": "2026-12-21T08:25:13Z",
+      "evidence": {
+        "passed": 9,
+        "total": 10,
+        "critical": 0,
+        "qa": null,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "success": 9,
+          "failure": 1
+        },
+        "checksAfterPublish": 6,
+        "blockerLabel": "p5-urgent"
+      },
+      "sources": [
+        "https://github.com/vitejs/vite/releases/tag/plugin-legacy%408.2.6",
+        "https://github.com/vitejs/vite/commit/96420fef00e2cd86f0bf9a0baacfd01132638eb5/checks",
+        "https://github.com/vitejs/vite/issues?q=label%3A%22p5-urgent%22"
+      ]
+    },
+    {
+      "repo": "vitejs/vite",
+      "tag": "create-vite@9.4.2",
+      "sha": "636f40a6fdcd40157905e62057a62ba42c733976",
+      "publishedAt": "2026-12-21T08:39:02Z",
+      "evidence": {
+        "passed": 8,
+        "total": 9,
+        "critical": 0,
+        "qa": null,
+        "age": 0
+      },
+      "raw": {
+        "checkConclusions": {
+          "success": 8,
+          "failure": 1
+        },
+        "checksAfterPublish": 10,
+        "blockerLabel": "p5-urgent"
+      },
+      "sources": [
+        "https://github.com/vitejs/vite/releases/tag/create-vite%409.4.2",
+        "https://github.com/vitejs/vite/commit/636f40a6fdcd40157905e62057a62ba42c733976/checks",
+        "https://github.com/vitejs/vite/issues?q=label%3A%22p5-urgent%22"
+      ]
+    },
+    {
+      "repo": "vitejs/vite",
+      "tag": "v8.4.4",
+      "sha": "c88b7c42d606c79af71a43bb9275f72fdd1145ab",
+      "publishedAt": "2026-12-15T11:26:29Z",
+      "evidence": {
+        "passed": 9,
+        "total": 9,
+        "critical": 0,
+        "qa": null,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "success": 9
+        },
+        "checksAfterPublish": 12,
+        "blockerLabel": "p5-urgent"
+      },
+      "sources": [
+        "https://github.com/vitejs/vite/releases/tag/v8.4.4",
+        "https://github.com/vitejs/vite/commit/c88b7c42d606c79af71a43bb9275f72fdd1145ab/checks",
+        "https://github.com/vitejs/vite/issues?q=label%3A%22p5-urgent%22"
+      ]
+    },
+    {
+      "repo": "vitejs/vite",
+      "tag": "v8.4.3",
+      "sha": "412beba8e32b3815dc34e9c8c02443d390774ab0",
+      "publishedAt": "2026-12-14T09:20:44Z",
+      "evidence": {
+        "passed": 11,
+        "total": 11,
+        "critical": 0,
+        "qa": null,
+        "age": 1
+      },
+      "raw": {
+        "checkConclusions": {
+          "success": 11
+        },
+        "checksAfterPublish": 5,
+        "blockerLabel": "p5-urgent"
+      },
+      "sources": [
+        "https://github.com/vitejs/vite/releases/tag/v8.4.3",
+        "https://github.com/vitejs/vite/commit/412beba8e32b3815dc34e9c8c02443d390774ab0/checks",
+        "https://github.com/vitejs/vite/issues?q=label%3A%22p5-urgent%22"
+      ]
+    }
+  ],
+  "skipped": [
+    "vitejs/vite plugin-legacy@7.2.2: no completed checks at publish"
+  ]
+}

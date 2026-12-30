@@ -1,0 +1,47 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadRuns",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:Query"
+      ],
+      "Resource": "arn:aws:dynamodb:us-east-2:ACCOUNT_ID:table/aegis-v2"
+    },
+    {
+      "Sid": "ReadRoster",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetParameter"
+      ],
+      "Resource": "arn:aws:ssm:us-east-2:ACCOUNT_ID:parameter/aegis-v2/reviewers"
+    },
+    {
+      "Sid": "WriteLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:us-east-2:ACCOUNT_ID:log-group:/aws/lambda/aegis-v2:*"
+    },
+    {
+      "Sid": "Close",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:PutFunctionConcurrency"
+      ],
+      "Resource": "arn:aws:lambda:us-east-2:ACCOUNT_ID:function:aegis-v2"
+    },
+    {
+      "Sid": "Remind",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish"
+      ],
+      "Resource": "arn:aws:sns:us-east-2:ACCOUNT_ID:aegis-v2-owner"
+    }
+  ]
+}

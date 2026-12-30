@@ -25,10 +25,27 @@
       "Resource": "arn:aws:lambda:us-east-2:ACCOUNT_ID:function:aegis-v2"
     },
     {
-      "Sid": "Role",
+      "Sid": "GrantOnlyWithinBoundary",
       "Effect": "Allow",
       "Action": [
         "iam:CreateRole",
+        "iam:PutRolePolicy",
+        "iam:PutRolePermissionsBoundary"
+      ],
+      "Resource": [
+        "arn:aws:iam::ACCOUNT_ID:role/aegis-v2-reader",
+        "arn:aws:iam::ACCOUNT_ID:role/aegis-v2-closer"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "iam:PermissionsBoundary": "arn:aws:iam::ACCOUNT_ID:policy/aegis-v2-boundary"
+        }
+      }
+    },
+    {
+      "Sid": "Role",
+      "Effect": "Allow",
+      "Action": [
         "iam:GetRole",
         "iam:DeleteRole",
         "iam:TagRole",
@@ -36,7 +53,6 @@
         "iam:ListRolePolicies",
         "iam:ListAttachedRolePolicies",
         "iam:ListInstanceProfilesForRole",
-        "iam:PutRolePolicy",
         "iam:GetRolePolicy",
         "iam:DeleteRolePolicy"
       ],

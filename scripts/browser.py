@@ -6,11 +6,15 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path=__import__('os').getenv('CHROME_BIN'))
  for url in sys.argv[1:] or [Path('dist/index.html').resolve().as_uri()]:
   auth=dict(username='test-reviewer',password=Path('.local/test-reviewer.secret').read_text()) if ':4173' in url else None
-  ctx=b.new_context(http_credentials=auth,viewport={'width':1300,'height':960})
+  ctx=b.new_context(viewport={'width':1300,'height':960})
   page=ctx.new_page()
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(url)
+  if auth:
+   expect(page).to_have_url(url.rstrip('/')+'/login')
+   page.get_by_label('Username').fill(auth['username']);page.get_by_label('Access code').fill(auth['password'])
+   page.get_by_role('button',name='Sign in').click();expect(page).to_have_url(url.rstrip('/')+'/')
   def click(t):page.get_by_role('button',name=t,exact=True).click()
   def has(t):expect(page.get_by_text(t,exact=True).first).to_be_visible()
   has('Response rejected')

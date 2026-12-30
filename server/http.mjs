@@ -26,12 +26,14 @@ const hashFor = (users, user) => {
   const hash = safe(user) && Object.hasOwn(users, user) ? users[user] : null;
   return typeof hash === "string" && /^[a-f0-9]{64}$/.test(hash) ? hash : null;
 };
+// Returns the digest that matched, so a session is signed with that same digest.
 async function matches(user, password, load) {
-  if (!safe(user) || !password || password.length < 24) return false;
+  if (!safe(user) || !password || password.length < 24) return null;
   const hash = hashFor(await load(), user);
-  return (
-    !!hash && timingSafeEqual(Buffer.from(hash), Buffer.from(digest(password)))
-  );
+  return hash &&
+    timingSafeEqual(Buffer.from(hash), Buffer.from(digest(password)))
+    ? hash
+    : null;
 }
 async function authorized(event, load, now) {
   const header = event.headers?.authorization;
@@ -50,7 +52,7 @@ async function authorized(event, load, now) {
   const [user, password, ...rest] = Buffer.from(header.slice(6), "base64")
     .toString()
     .split(":");
-  return !rest.length && matches(user, password, load);
+  return !rest.length && !!(await matches(user, password, load));
 }
 const page = (statusCode, error) =>
   response(statusCode, session.loginPage(error), {
@@ -68,8 +70,8 @@ async function signIn(event, load, now) {
     );
     const user = form.get("user") ?? "",
       password = form.get("password") ?? "";
-    if (await matches(user, password, load)) {
-      const hash = hashFor(await load(), user);
+    const hash = await matches(user, password, load);
+    if (hash) {
       return {
         ...response(303, "", { location: "/" }),
         cookies: [session.issue(user, hash, now)],
