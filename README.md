@@ -2,7 +2,7 @@
 
 **Should you trust an analyst who recommends shipping when 998 of 1,000 tests pass?** Open Aegis_v2.html locally. In Payments API one critical defect overrides QA approval. Edit JSON, change SHIP to HOLD and replace the reason with “One critical defect remains open.” Run checks. Aegis accepts the corrected response while deployment stays blocked. The demo has no deployment control.
 
-Independent AI-assisted prototype. The 20 examples are designed synthetic answers on 12 unique snapshots. There are no company records, live model results or deployed services in this package. Keep this archive private. The offline HTML is self-contained and readable by anyone holding a copy.
+Independent AI-assisted prototype. The 20 examples are designed synthetic answers on 12 unique snapshots. There are no company records, live model results or deployed services in this package. The offline HTML is self-contained and readable by anyone holding a copy.
 
 ## Results
 
