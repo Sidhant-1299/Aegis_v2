@@ -83,6 +83,9 @@ test("trusted record, immutable results, bounded checks, error paths", async (t)
     true,
   );
   assert.equal((await call(path, "POST", "{")).statusCode, 400);
+  const twice =
+    '{"id":"R-241","response":{"decision":"HOLD","decision":"SHIP"}}';
+  assert.equal((await call(path, "POST", twice)).statusCode, 400);
   assert.equal((await call(path, "POST", " ".repeat(16001))).statusCode, 413);
   assert.equal((await call(url, "POST")).statusCode, 405);
   assert.equal((await call(url + "/cases/unknown")).statusCode, 404);
@@ -128,6 +131,26 @@ test("hybrid never overrides a block, uses support, excludes unknown labels", ()
   assert.equal(result.summary[4].consistent, 0);
   assert.equal(result.summary[4].repeated, 1);
   assert.throws(() => score({ meta: baseline.meta, items: [a, a] }));
+});
+test("hybrid keeps a clear support verdict when the judge is unsure about correctness", () => {
+  const { response, evidence } = baseline.items[18];
+  const row = (supported, status) =>
+    score({
+      meta: baseline.meta,
+      items: [
+        {
+          ...baseline.items[18],
+          response,
+          evidence,
+          judgment: { status, correct: null, supported },
+        },
+      ],
+    }).rows[0];
+  assert.equal(row(false, "uncertain").hybrid, false);
+  assert.equal(row(true, "uncertain").hybrid, true);
+  assert.equal(row(null, "uncertain").hybrid, null);
+  assert.equal(row(false, "uncertain").judge, null);
+  assert.equal(row(false, "malformed").hybrid, null);
 });
 test("DynamoDB command simulation hides interrupted writes and prevents replacement", async () => {
   const { dynamo } = await import("../server/store.mjs");

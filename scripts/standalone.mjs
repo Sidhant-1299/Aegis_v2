@@ -1,5 +1,12 @@
 import { build } from "esbuild";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, cpSync } from "node:fs";
+const css = readFileSync("app/style.css", "utf8");
+// The offline page is one file, so its fonts travel inside it.
+const inlined = css.replaceAll(
+  /url\("\.\/(fonts\/[\w-]+\.woff2)"\)/g,
+  (_, file) =>
+    `url("data:font/woff2;base64,${readFileSync("app/" + file, "base64")}")`,
+);
 const bundle = await build({
   stdin: {
     contents:
@@ -16,7 +23,7 @@ const bundle = await build({
 mkdirSync("dist", { recursive: true });
 writeFileSync(
   "dist/index.html",
-  `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aegis | Release evaluation lab</title><style>${readFileSync("app/style.css")}</style><div id="root"></div><script>${bundle.outputFiles[0].text.replaceAll(/<\/script/gi, "<\\/script")}</script></html>`,
+  `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aegis | Testing AI release advice</title><style>${inlined}</style><div id="root"></div><script>${bundle.outputFiles[0].text.replaceAll(/<\/script/gi, "<\\/script")}</script></html>`,
 );
 const remote = await build({
   stdin: {
@@ -32,10 +39,11 @@ const remote = await build({
   define: { "process.env.NODE_ENV": '"production"' },
 });
 writeFileSync("dist/app.js", remote.outputFiles[0].text);
-writeFileSync("dist/style.css", readFileSync("app/style.css"));
+writeFileSync("dist/style.css", css);
+cpSync("app/fonts", "dist/fonts", { recursive: true });
 writeFileSync(
   "dist/private.html",
-  '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aegis | Private review</title><link rel="stylesheet" href="/style.css"><div id="root"></div><script src="/app.js"></script></html>',
+  '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aegis | Testing AI release advice</title><link rel="stylesheet" href="/style.css"><div id="root"></div><script src="/app.js"></script></html>',
 );
 await build({
   entryPoints: ["server/lambda.mjs"],

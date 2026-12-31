@@ -1,67 +1,84 @@
-# Aegis v2 | Release recommendation lab
+# Aegis
 
-**Should you trust an analyst who recommends shipping when 998 of 1,000 tests pass?** Open Aegis_v2.html locally. In Payments API one critical defect overrides QA approval. Edit JSON, change SHIP to HOLD and replace the reason with “One critical defect remains open.” Run checks. Aegis accepts the corrected response while deployment stays blocked. The demo has no deployment control.
+**Can you trust an AI to approve a software release?**
 
-Independent AI-assisted prototype. The 20 examples are designed synthetic answers on 12 unique snapshots. There are no company records or live model results in this package. A copy behind a sign-in runs on AWS until January 17, 2027. The offline HTML is self-contained and readable by anyone holding a copy.
+Before a team ships new software, someone has to decide: is it ready? Imagine asking an AI. It reads the test results, says SHIP, and gives a sensible-sounding reason. Aegis checks whether that answer holds up.
 
-## Results
+It asks two separate questions:
 
-| Cumulative check | Invalid accepted | Valid rejected | Abstentions |
-| --- | ---: | ---: | ---: |
-| Schema | 10/12 | 0/8 | 0 |
-| Add exact policy decision | 4/12 | 0/8 | 0 |
-| Add evidence fields | 2/12 | 0/8 | 0 |
-| Model judge | N/A | N/A | 20 |
-| Hybrid without a judge | N/A | N/A | 10 |
+1. **Did the AI follow the rules and copy the facts correctly?** Plain code checks this.
+2. **Is its explanation backed by the evidence?** Code can't read an explanation, so other AI models judge it.
 
-The hybrid preserves ten deterministic blocks. No judge evaluated the other ten. There is no measured improvement or judge cost. Inspect R-259 for a QA contradiction and R-260 for a missing operations ticket. Export results downloads the frozen experiment even after a temporary edit. Export case includes the current answer. See results.json for full rows and references.
+![The Aegis home page. A Prometheus release goes to Claude and GPT, then through the rules and two judges each. The judges disagree about GPT's explanation.](docs/home.png)
 
-## Reproduce locally
+Aegis only reviews advice. It never deploys anything.
 
-Use Node 24, npm, Python 3.11+ and zip. No cloud account is required.
+## What happened with real releases
+
+I took 37 public GitHub releases from Prometheus, Airflow, pandas, Grafana and Vite. Some had identical evidence, which left 29 different cases. Claude and GPT each answered all 29, then judged each other's answers. Gemini, which wrote none of them, judged all 58.
+
+| | Claude's answers | GPT's answers |
+| --- | ---: | ---: |
+| Right decision and numbers, checked by code | 29 of 29 | 29 of 29 |
+| Explanations accepted by the other model | 28 of 29 | 29 of 29 |
+| Explanations accepted by Gemini | 29 of 29 | 28 of 29 |
+
+The judges split on two explanations, both over loose wording. In one, GPT wrote "no critical issues were reported". Claude accepted that. Gemini didn't, because the record only shows that none were *open*. Some could have been reported and closed earlier.
+
+**What this doesn't prove:** no person has reviewed these answers yet, so I can't say how often the models or the judges are wrong. Models agreeing with each other is not the same as being right. The cases were also fairly easy: five facts and a written rule. [The full results and limits](research/RESULTS.md) and [the study plan](research/STUDY_PLAN.md) have the rest.
+
+## Why code alone isn't enough
+
+I also wrote 20 made-up answers, 12 of them wrong on purpose, and added the checks one at a time:
+
+| Check | Wrong answers that still got through |
+| --- | ---: |
+| Is the format valid? | 10 of 12 |
+| Does the decision also follow the rules? | 4 of 12 |
+| Do the reported numbers also match the record? | 2 of 12 |
+
+The checks never rejected a good answer. The last two wrong answers have the right decision and the right numbers, but the explanation is false. One says QA rejected a build that QA had approved. No rule reads that sentence, which is why Aegis adds judges. No model has judged these made-up answers yet.
+
+## The rules
+
+| Evidence | Needed to ship | Otherwise |
+| --- | --- | --- |
+| Open blocker issues | None | HOLD |
+| CI jobs passed | At least 99% | HOLD |
+| Review | Approved | HOLD if changes were requested, REVIEW if nothing was found |
+| Age of the results | 24 hours or less | REVIEW |
+
+HOLD beats REVIEW. For the real releases these are stand-ins for what a company would track. For example, code review stands in for QA sign-off.
+
+## Try it
+
+The quickest way is to download [Aegis_v2.html](Aegis_v2.html) and open it in a browser. It works offline and contains the made-up challenge.
+
+To run the code you need Node 24, Python 3.11 or later and zip. You don't need a cloud account or an API key.
 
 ```bash
 npm ci
-npm test
-npm run research
-npm run evaluate
-npm run package
-npm run build
-npm run dev:next -- --hostname 127.0.0.1
+npm test             # app and server tests
+npm run research     # research tests, no model calls
+npm run demo         # builds dist/index.html
 ```
 
-Next.js at http://127.0.0.1:3000 is development-only, without authentication. Its POST /api/evaluate route reloads trusted data for the original case and ignores supplied evidence. The client checks server agreement. The offline export in dist/index.html runs in the browser. Both use src/verify.mjs. The reproducible report in src/run.mjs keeps labels separate from verification. The original replay helper still exports prompts with `node scripts/replay.mjs`. Prefer [the Python protocol](research/README.md) for new experiments.
+The real results are on a private site on AWS, behind a guest sign-in, until January 17, 2027. It is set to shut itself down that night.
 
-## Private simulator
+## Find your way around
 
-Use a separate clean checkout for local testing. Do not sync local test identities to AWS.
+| Folder | What's there |
+| --- | --- |
+| `src/` | The rules, the scoring and the interface |
+| [`server/`](server/README.md) | Sign-in, the read-only API and how to run it locally |
+| [`research/`](research/README.md) | How the models were asked and judged, and the evidence they saw |
+| [`infra/`](infra/README.md) | Terraform for AWS, with costs and teardown |
+| `AGENTS.md` | Working notes and status for AI coding agents |
 
-```bash
-node scripts/owner.mjs add test-reviewer
-node scripts/owner.mjs local
-python3 scripts/smoke.py
-npm run private
-```
+## Still to do
 
-Use http://127.0.0.1:4173 with alias test-reviewer and the random token in .local/test-reviewer.secret. This simulator binds solely to loopback. Do not forward its HTTP port. A second import of the same ID must fail. To exercise the compact selector, import a separately prepared run. For the browser test install Python Playwright and its Chromium browser, or supply CHROME_BIN. With the server running, run `python3 scripts/browser.py http://127.0.0.1:4173`. Run without arguments for offline checks. To test Next.js pass its local URL. The smoke script starts its own simulator twice, so stop the other instance first.
+- Have a person review the 58 answers. Until then, error rates are unknown.
+- Run the stress test, which plants errors in good explanations to see which ones the judges catch. It's built but hasn't been run.
+- Test in Safari and Firefox. So far I've only used Chrome.
 
-## Server and trust boundaries
-
-The private path serves React assets and the read-only API from one handler. A per-reviewer credential check precedes all routing. All responses carry no-store. API responses include errors for failed requests and a problems list for failed evaluations. Downloads are built from authorized data in the browser. The reviewer cannot write a run or initiate inference.
-
-| Method | Route | Output |
-| --- | --- | --- |
-| GET | /api/runs | Agent profile and newest completed summaries first |
-| GET | /api/runs/{id} | Frozen rows, case evidence and comparison |
-| GET | /api/runs/{id}/cases/{caseId} | Trials for one case |
-| POST | /api/evaluate | Temporary verification of id, response and optional runId and trial |
-
-The private POST limit is 16,000 bytes of JSON. An unknown case or trial returns 404. Evidence comes from storage. A valid correction never updates a saved row. All evidence must contain nonnegative safe integer counts and age in hours, total greater than zero, passed no greater than total and a QA value of true, false or null. A missing QA decision is represented by null. An absent required field is invalid. HOLD wins over REVIEW. Raw ratios decide the threshold before display rounding.
-
-The disk adapter publishes with a non-overwriting hard link. DynamoDB uses AGENT#release-01 with PROFILE and RUN#timestamp#id sort keys. Each RUN#id partition receives a conditional LOCK and conditional CASE#id#TRIAL#n writes. Only after all trials succeed does a transaction add COMPLETE and the summary. Readers require COMPLETE. Interrupted imports remain hidden, consume their ID and may require later owner cleanup. Use a fresh ID. Runs are bounded to 150 rows and 1.8 MB before scoring. The small demo loads all summaries. Larger studies would need paginated API responses.
-
-## Verification and limits
-
-Local tests cover trusted evidence, policy boundaries, reviewer access, revocation, immutable imports, HTTP restart persistence, error paths, mocked DynamoDB publication, judge uncertainty and independent labels. The browser journey covered the offline, Next.js and private simulator paths and mobile layout. Node 24 produced the production build. The Lambda package loaded locally and returned 401 without credentials. DynamoDB commands were tested against a simulation only. An emulator run was stopped during automatic review because of unexpected external network access. On December 30, 2026 the synthetic run was published to and read back from a live DynamoDB table.
-
-Read [the AWS runbook](infra/README.md) for account checks, costs, deployment and teardown. Terraform validation passed and the stack was deployed on December 30, 2026. GitHub Actions is configured, with no remote CI run claimed. No model call has been made.
+This is an independent prototype, built with AI coding assistance. It uses public GitHub data and made-up examples, with no company records.

@@ -12,9 +12,10 @@ follows a fixed policy and matches the release evidence. It never deploys anythi
 ## Layout
 
 - `src/verify.mjs` policy and checks; `src/run.mjs` scoring; `src/Lab.jsx` UI
+- `src/{Results,Stage,Tiles,Texture,Releases,Case,Recheck}.jsx` pages; `src/{facts,words,json}.mjs` counts, wording and the repeated-key check
 - `server/` one request handler (`http.mjs`), sign-in (`session.mjs`), disk and DynamoDB stores
 - `infra/` Terraform; runbook in `infra/README.md`
-- `research/` model protocol (`pilot.py`), evidence capture (`capture.py`), snapshots in `real/`
+- `research/` model protocol (`pilot.py`), isolated CLI runner (`runner.py`), stress test (`challenge.py`), Gemini judge (`gemini_judge.py`), publishable copies (`publish.py`), evidence capture (`capture.py`), snapshots in `real/`
 
 ## Toolchain
 
@@ -45,7 +46,7 @@ terraform -chdir=infra fmt -check && terraform -chdir=infra validate
   `export AWS_PROFILE=default AWS_REGION=us-east-2`
 - Free Tier account in an AWS Organization managed by another account. Its service control policy
   denies at least DynamoDB outside `us-east-1`/`us-east-2`.
-- **Live since 2026-12-30:** `terraform -chdir=infra output -raw reviewer_url` (synthetic `challenge-v1` only).
+- **Live since 2026-12-30:** `terraform -chdir=infra output -raw reviewer_url` (`challenge-v1`, `claude-gpt-1`, `gpt-claude-1`; published runs cannot be changed, so a labelled version needs new IDs).
   Budget US$50/month, alerts at 10/25/50. State is only in `infra/aegis-private.tfstate` on the owner's Mac.
 - `project-admin` deploys using `infra/deployer-policy.json`; an account admin must attach changes to it.
 - The policy uses `apigateway:*` on listed paths on purpose: creating a tagged stage is authorized as
@@ -81,7 +82,19 @@ defined in the file's `proxies` key. Only 29 evidence sets are distinct; report 
   The scheduled shutdown and reminder have not been rerun since the boundary was added
 - [ ] After it closes: any later apply reopens the site; run the destroy plan to remove everything
 - [x] `pilot.py start --snapshot` builds prompts from real evidence, one case per distinct evidence set
-- [ ] Owner: Anthropic credentials and spending approval; run analyst and judge
-- [ ] Owner: review each answer to set `valid`
-- [ ] Label real runs in the UI and docs; update README and research brief claims
-- [ ] CI pins Terraform 1.12.2, which is out of support; move to 1.17.3
+- [x] Cross-model runner built, reviewed by Codex (12 findings fixed) and rehearsed with the real CLIs on a local fake server. Runs `.local/real-a` (Claude answers, GPT judges) and
+  `.local/real-b` (the reverse) go through Claude Code and Codex, not the bare APIs. Do not print answers by model.
+  Prompts are `analyst-2` and `judge-2`; do not change the wording once a real call has been made
+- [x] 3-case pilot run both ways on 2026-12-30 (12 calls, no retries or contamination)
+- [x] Study plan fixed in `research/STUDY_PLAN.md` after a Codex research review; matched stress test built in
+  `research/challenge.py` and tested with fake models only. Do not change sentences, seed or bands once Part 1 resumes
+- [x] Part 1 calls finished 2026-12-30: 116 of 116 usable, no contamination. Codex reconnected by itself after a rate limit
+  in 3 calls, so their latency is inflated. Plan and code hashes from before the calls are in `.local/plan-lock.txt`
+- [ ] Owner: approve the stress test (126 calls) after the reviews below
+- [x] Gemini (`gemini-4-neon`, high) judged all 58 answers; results in `research/RESULTS.md`. Say "agree", never "correct", without human labels
+- [ ] Postponed by the owner: review all 58 answers with `python3 research/review.py .local/real-review --quick` to set `valid`, then check the 63 stress-test sentences
+- [x] Redesign approved by the owner (black, live pipeline, tiles drawn from evidence), checked by an independent UI reviewer (8 findings fixed)
+  and live since 2026-12-30 with both real runs and Gemini's verdicts. Preview with real results: `node scripts/preview.mjs <publish.json>...`
+  after `npm run demo`; restart it after each build. Request limit raised to 10/second, burst 40, because a page load makes 9 requests
+- [ ] Test in Safari, Firefox and on a real phone
+- [x] CI pins Terraform 1.17.3

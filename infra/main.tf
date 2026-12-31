@@ -115,8 +115,8 @@ resource "aws_apigatewayv2_stage" "review" {
   name        = "$default"
   auto_deploy = true
   default_route_settings {
-    throttling_burst_limit = 8
-    throttling_rate_limit  = 2
+    throttling_burst_limit = 40
+    throttling_rate_limit  = 10
   }
 }
 resource "aws_lambda_permission" "api" {

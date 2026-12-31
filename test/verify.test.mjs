@@ -76,5 +76,16 @@ test("API ignores client-supplied evidence", async () => {
 });
 test("invalid JSON returns 400", async () =>
   assert.equal((await POST(request("{"))).status, 400));
+test("a repeated key returns 400", async () =>
+  assert.equal(
+    (
+      await POST(
+        request(
+          '{"id":"R-241","response":{"decision":"HOLD","decision":"SHIP"}}',
+        ),
+      )
+    ).status,
+    400,
+  ));
 test("unknown case returns 404", async () =>
   assert.equal((await POST(request('{"id":"R-999"}'))).status, 404));

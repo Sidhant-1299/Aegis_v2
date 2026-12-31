@@ -12,7 +12,7 @@
     "start": "next start",
     "private": "node scripts/private.mjs",
     "research": "python3 -m unittest discover -s research",
-    "package": "npm run demo && cd dist && zip -q -X ../infra/lambda.zip index.cjs private.html app.js style.css"
+    "package": "npm run demo && cd dist && zip -q -X -r ../infra/lambda.zip index.cjs private.html app.js style.css fonts"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "3.1199.0",

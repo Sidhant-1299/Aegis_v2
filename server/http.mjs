@@ -1,3 +1,4 @@
+import { repeated } from "../src/json.mjs";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { safe } from "../src/run.mjs";
 import { verify } from "../src/verify.mjs";
@@ -10,7 +11,7 @@ const common = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
   "content-security-policy":
-    "default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    "default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
 };
 const response = (statusCode, data, headers = {}) => ({
   statusCode,
@@ -54,14 +55,31 @@ async function authorized(event, load, now) {
     .split(":");
   return !rest.length && !!(await matches(user, password, load));
 }
+// Pages with a form (sign in, sign out) may post back to this site and nowhere else.
+const html = {
+  "content-type": "text/html; charset=utf-8",
+  "content-security-policy": common["content-security-policy"].replace(
+    "form-action 'none'",
+    "form-action 'self'",
+  ),
+};
 const page = (statusCode, error) =>
-  response(statusCode, session.loginPage(error), {
-    "content-type": "text/html; charset=utf-8",
-    "content-security-policy": common["content-security-policy"].replace(
-      "form-action 'none'",
-      "form-action 'self'",
-    ),
-  });
+  response(statusCode, session.loginPage(error), html);
+// Lambda can only return text, so fonts travel as base64 and API Gateway decodes them.
+const asset = ([content, type]) =>
+  Buffer.isBuffer(content)
+    ? {
+        ...response(200, content.toString("base64"), {
+          "content-type": type,
+          "cache-control": "public, max-age=86400",
+        }),
+        isBase64Encoded: true,
+      }
+    : response(
+        200,
+        content,
+        /^text\/html/.test(type) ? html : { "content-type": type },
+      );
 async function signIn(event, load, now) {
   const body = event.body ?? "";
   if (Buffer.byteLength(body) <= 1000) {
@@ -86,9 +104,15 @@ export function bundle(dir) {
       ["/", "private.html", "text/html; charset=utf-8"],
       ["/app.js", "app.js", "text/javascript; charset=utf-8"],
       ["/style.css", "style.css", "text/css; charset=utf-8"],
+      ["/fonts/host-grotesk.woff2", "fonts/host-grotesk.woff2", "font/woff2"],
+      ["/fonts/martian-mono.woff2", "fonts/martian-mono.woff2", "font/woff2"],
+      ["/fonts/OFL.txt", "fonts/OFL.txt", "text/plain; charset=utf-8"],
     ].map(([url, file, type]) => [
       url,
-      [readFileSync(dir + "/" + file, "utf8"), type],
+      [
+        readFileSync(dir + "/" + file, type === "font/woff2" ? null : "utf8"),
+        type,
+      ],
     ]),
   );
 }
@@ -97,7 +121,7 @@ export function createHandler({ store, load, assets, now = Date.now }) {
     try {
       const path = event.rawPath,
         method = event.requestContext.http.method;
-      // The sign-in page and its stylesheet are the only public content.
+      // The sign-in page, its stylesheet and the open-licence fonts are the only public content.
       if (path === "/login" && method === "GET") return page(200);
       if (path === "/login" && method === "POST")
         return await signIn(event, load, now());
@@ -105,6 +129,22 @@ export function createHandler({ store, load, assets, now = Date.now }) {
         return response(200, session.loginCss, {
           "content-type": "text/css; charset=utf-8",
         });
+      if (
+        method === "GET" &&
+        path.startsWith("/fonts/") &&
+        Object.hasOwn(assets, path)
+      )
+        return asset(assets[path]);
+      // Clearing the cookie needs no session, so an expired one can still sign out.
+      // Browsers say where a request came from; another site may not sign the reader out.
+      if (path === "/logout" && method === "POST") {
+        if (event.headers?.["sec-fetch-site"] === "cross-site")
+          return fail(403, "Sign out from the Aegis page.");
+        return {
+          ...response(303, "", { location: "/login" }),
+          cookies: [session.clear],
+        };
+      }
       if (!(await authorized(event, load, now()))) {
         if (
           method === "GET" &&
@@ -117,10 +157,7 @@ export function createHandler({ store, load, assets, now = Date.now }) {
         });
       }
       if (method === "GET") {
-        if (Object.hasOwn(assets, path)) {
-          const [content, type] = assets[path];
-          return response(200, content, { "content-type": type });
-        }
+        if (Object.hasOwn(assets, path)) return asset(assets[path]);
         if (path === "/api/runs")
           return response(200, {
             profile: await store.profile(),
@@ -155,6 +192,8 @@ export function createHandler({ store, load, assets, now = Date.now }) {
       } catch {
         return fail(400, "Invalid JSON");
       }
+      if (repeated(raw) !== null)
+        return fail(400, "Each JSON key may appear only once");
       const {
         id,
         trial = 1,

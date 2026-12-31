@@ -2,9 +2,16 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from pilot import start, freeze, finish, read, parse, cases, decide, evidence, SCENARIOS
+from pilot import start, freeze, finish, read, parse, cases, decide, evidence, judge_item, CONTRACT, FIELDS, SCENARIOS
 
 class TestPilot(unittest.TestCase):
+    def test_judge_gets_one_output_format(self):
+        text=judge_item(dict(id='G-01',trial=1,evidence={}),{},'x')['instruction']
+        self.assertEqual(text.count('Return '),1)
+        self.assertNotIn(CONTRACT,text)
+    def test_field_meanings_match_the_snapshot(self):
+        self.assertIn('today',FIELDS['critical']); self.assertIn('last counted',FIELDS['age'])
+        self.assertIn('by publish time',FIELDS['qa']); self.assertIn('last attempt',FIELDS['passed'])
     def test_snapshots(self):
         self.assertEqual(len(set(x[:5] for x in SCENARIOS)),20)
     def test_policy_matches_preassigned_references(self):

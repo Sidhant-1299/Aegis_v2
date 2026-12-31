@@ -1,793 +1,351 @@
 "use client";
-import { useState, useEffect } from "react";
-import { score, baseline } from "./run.mjs";
-import { verify } from "./verify.mjs";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { baseline, score } from "./run.mjs";
+import { align, choosePair } from "./facts.mjs";
+import { parse, to, useHash } from "./route.js";
+import { runName } from "./words.mjs";
+import { Results } from "./Results.jsx";
+import { Releases } from "./Releases.jsx";
+import { Case } from "./Case.jsx";
+import { Challenge } from "./Challenge.jsx";
+import { Method } from "./Method.jsx";
+
 const local = score(baseline);
-const paths = {
-  download: "M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4",
-  arrow: "M5 12h14m-5-5 5 5-5 5",
-  search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6",
-  edit: "m4 16 12-12 4 4L8 20H4zm10-10 4 4",
-  cross: "M6 6l12 12m0-12L6 18",
-  check: "m5 12 5 5 9-10",
-  run: "M6 4l13 8-13 8Z",
-  reset: "M3 4v6h6M3 10a9 9 0 1 1 2 8",
-  code: "m7 8-4 4 4 4m10-8 4 4-4 4M14 4l-4 16",
-  back: "m15 6-6 6 6 6",
-  next: "m9 6 6 6-6 6",
-};
-function I({ n }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={paths[n]} />
-    </svg>
-  );
-}
-const json = (x) => JSON.stringify(x, null, 2);
-function download(data, name) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(
-    new Blob([json(data)], { type: "application/json" }),
-  );
-  a.download = name + ".json";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-function Pill({ state, children }) {
-  return (
-    <span className={"pill " + state}>
-      <b />
-      {children}
-    </span>
-  );
-}
-function Wave() {
-  return (
-    <svg
-      className="wave"
-      viewBox="0 0 360 180"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      {Array.from({ length: 27 }, (_, i) => (
-        <path
-          key={i}
-          d={
-            "M-10 " +
-            (170 + i * 3) +
-            " C110 " +
-            (160 - i * 5) +
-            " 170 " +
-            (15 + i * 7) +
-            " 370 " +
-            (45 - i * 3)
-          }
-          fill="none"
-          stroke="#849aff"
-          strokeWidth=".9"
-        />
-      ))}
-    </svg>
-  );
-}
+
 async function read(path) {
-  const res = await fetch(path, { cache: "no-store" });
-  if (!res.ok) throw Error("Unable to load this run. Check access and retry.");
+  const res = await fetch(path, { cache: "no-store" }).catch(() => null);
+  if (res?.status === 401)
+    throw Object.assign(Error("Your session has ended. Sign in again."), {
+      ended: true,
+    });
+  if (!res?.ok) throw Error("The stored results could not be loaded.");
   return res.json();
 }
+
+function useRuns(remote) {
+  const [runs, list] = useState(remote ? null : [local.meta]),
+    [reports, store] = useState(remote ? {} : { [local.meta.id]: local }),
+    [failed, blame] = useState({}),
+    [error, fail] = useState(null);
+  const fetchRun = useCallback(async (id) => {
+    const report = await read("/api/runs/" + encodeURIComponent(id));
+    store((all) => ({ ...all, [id]: report }));
+    return report;
+  }, []);
+  const load = useCallback(async () => {
+    fail(null);
+    blame({});
+    try {
+      const { runs } = await read("/api/runs");
+      const synthetic = runs.filter((x) => x.source === "Synthetic");
+      const first =
+        synthetic.find((x) => x.id === local.meta.id) ?? synthetic[0];
+      const ids = [...choosePair(runs), first?.id].filter(Boolean);
+      const bad = {};
+      await Promise.all(
+        ids.map((id) => fetchRun(id).catch((e) => (bad[id] = e))),
+      );
+      const errors = Object.values(bad);
+      if (
+        errors.length &&
+        (errors.length === ids.length || errors.some((e) => e.ended))
+      )
+        throw errors.find((e) => e.ended) ?? errors[0];
+      blame(bad);
+      list(runs);
+    } catch (e) {
+      fail(e);
+    }
+  }, [fetchRun]);
+  useEffect(() => {
+    if (remote) load();
+  }, [remote, load]);
+  return { runs, reports, failed, error, load, fetchRun, blame };
+}
+
+// New pages start at the top with focus on their heading. Going back or forward returns to the
+// same scroll position and link. Each history entry carries a number that names its spot.
+const spots = new Map();
+let here = null,
+  next = Date.now();
+function usePlace(place, ready) {
+  useEffect(() => {
+    history.scrollRestoration = "manual";
+    const spot = () => spots.get(here) ?? {};
+    const moved = () => spots.set(here, { ...spot(), y: window.scrollY });
+    const focused = (e) =>
+      spots.set(here, { ...spot(), link: e.target.getAttribute?.("href") });
+    window.addEventListener("scroll", moved, { passive: true });
+    window.addEventListener("focusin", focused);
+    return () => {
+      window.removeEventListener("scroll", moved);
+      window.removeEventListener("focusin", focused);
+    };
+  }, []);
+  const seen = useRef(null);
+  useLayoutEffect(() => {
+    if (!ready) return;
+    const entry = history.state?.aegis,
+      before = seen.current,
+      fresh = before !== place;
+    if (entry !== undefined && entry === here && !fresh) return;
+    here = entry ?? ++next;
+    if (entry === undefined)
+      history.replaceState({ ...history.state, aegis: here }, "");
+    seen.current = place;
+    const title = document.querySelector("main h1");
+    document.title = (title?.textContent ?? "Aegis") + " | Aegis";
+    const old = entry === undefined ? null : spots.get(entry);
+    if (old) {
+      window.scrollTo(0, old.y ?? 0);
+      const link =
+        old.link &&
+        document.querySelector(`main a[href="${CSS.escape(old.link)}"]`);
+      (link || (fresh && title))?.focus?.({ preventScroll: true });
+    } else if (fresh) {
+      window.scrollTo(0, 0);
+      if (before !== null) title?.focus({ preventScroll: true });
+    }
+  });
+}
+
 export default function Lab({ api = false, remote = false }) {
-  const [runs, list] = useState(remote ? [] : [local.meta]),
-    [active, choose] = useState(remote ? "" : local.meta.id),
-    [report, show] = useState(remote ? null : local),
-    [error, fail] = useState("");
+  const data = useRuns(remote),
+    { runs, reports, failed, error, load, fetchRun } = data;
+  const { path, query } = parse(useHash());
+  const [area = "", id, trial = "1"] = path;
+
+  const picked = useMemo(() => {
+    const synthetic = (runs ?? []).filter((x) => x.source === "Synthetic");
+    const first = synthetic.find((x) => x.id === local.meta.id) ?? synthetic[0];
+    let study = choosePair(runs ?? [])
+      .map((x) => reports[x])
+      .filter(Boolean);
+    let apart = null;
+    try {
+      align(study);
+    } catch {
+      apart = study[1].meta;
+      study = study.slice(0, 1);
+    }
+    return { study, apart, synthetic: reports[first?.id] ?? null };
+  }, [runs, reports]);
+  const { study, apart, synthetic } = picked;
+
+  const other =
+      area === "run" && Object.hasOwn(reports, id ?? "") ? reports[id] : null,
+    stored = !!runs?.some((x) => x.id === id),
+    [lostRun, lose] = useState(null);
   useEffect(() => {
-    if (!remote) return;
-    let cancel = false;
-    read("/api/runs")
-      .then(({ runs }) => {
-        if (cancel) return;
-        list(runs);
-        if (runs.length)
-          choose(runs.find((x) => x.id === local.meta.id)?.id ?? runs[0].id);
-        else fail("No completed experiments yet.");
-      })
-      .catch((e) => fail(e.message));
-    return () => {
-      cancel = true;
-    };
-  }, [remote]);
-  useEffect(() => {
-    if (!remote || !active) return;
-    let cancel = false;
-    read("/api/runs/" + active)
-      .then((x) => {
-        if (!cancel) show(x);
-      })
-      .catch((e) => fail(e.message));
-    return () => {
-      cancel = true;
-    };
-  }, [active, remote]);
-  if (!report)
-    return (
-      <main className="method box">
-        <h1>Aegis</h1>
-        <p>{error || "Loading release evidence…"}</p>
-        {error && (
-          <button className="primary" onClick={() => location.reload()}>
-            Retry
+    if (area !== "run" || !stored || other || lostRun?.id === id) return;
+    fetchRun(id).catch((e) => lose({ id, message: e.message }));
+  }, [area, id, stored, other, lostRun, fetchRun]);
+
+  const ready = !!runs || !!error;
+  usePlace(path.join("/") + (other ? "!" : "") + (error ? "?" : ""), ready);
+
+  let view;
+  if (error)
+    view = (
+      <Notice title="The results did not load">
+        <p>{error.message}</p>
+        {error.ended ? (
+          <a className="button solid" href={"/login" + location.hash}>
+            Sign in
+          </a>
+        ) : (
+          <button className="button solid" onClick={load}>
+            Try again
           </button>
         )}
-      </main>
+      </Notice>
     );
-  return (
-    <Review
-      key={active}
-      {...{ api, remote, runs, report }}
-      change={(id) => {
-        show(null);
-        choose(id);
-      }}
-    />
-  );
-}
-function Review({ api, remote, runs, report, change }) {
-  const { rows, summary, meta } = report;
-  const ratio = (a, b) => (b ? a + " / " + b : "N/A");
-  const label = (x) => (x === null ? "Review" : x ? "Accept" : "Reject");
-  const miss = (x, k = "accepted") =>
-    x.valid !== null && x[k] !== null && x[k] !== x.valid;
-
-  const [page, nav] = useState(0),
-    [id, select] = useState(0),
-    [query, search] = useState(""),
-    [filter, restrict] = useState("all");
-  const c = rows[id],
-    [edit, setEdit] = useState(null),
-    [draft, setDraft] = useState(""),
-    [custom, save] = useState(null),
-    [error, warn] = useState(""),
-    [busy, wait] = useState(false);
-  const r = custom ?? c.response ?? {},
-    v = verify(c.evidence, custom ?? c.response);
-  const go = (i) => {
-    select(i);
-    save(null);
-    warn("");
-    setEdit(null);
-    nav(0);
-    window.scrollTo(0, 0);
-  };
-  const start = () => {
-    setDraft(json(r));
-    setEdit(true);
-    warn("");
-  };
-  async function check() {
-    wait(true);
-    try {
-      let input;
-      try {
-        input = JSON.parse(draft);
-      } catch {
-        throw Error("Invalid JSON. Check the quotes and commas.");
-      }
-      if (!input || typeof input !== "object" || Array.isArray(input))
-        throw Error("Enter one JSON object.");
-      if (api) {
-        const result = await fetch("/api/evaluate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            id: c.id,
-            trial: c.trial,
-            runId: meta.id,
-            response: input,
-          }),
-        });
-        if (
-          !result.ok ||
-          JSON.stringify(await result.json()) !==
-            JSON.stringify(verify(c.evidence, input))
-        )
-          throw Error("Server check failed. Retry this case.");
-      }
-      save(input);
-      setEdit(null);
-    } catch (e) {
-      warn(e.message);
-    } finally {
-      wait(false);
-    }
+  else if (!runs)
+    view = (
+      <p className="loading" role="status">
+        Loading the stored results…
+      </p>
+    );
+  else if (!study.length && !synthetic && area !== "method")
+    view = (
+      <Notice title="No finished runs yet">
+        <p>Results appear here once a run is stored.</p>
+      </Notice>
+    );
+  else {
+    const show = (list, base, at, trial, title) => {
+      const entries = align(list),
+        invented = list[0].meta.source === "Synthetic";
+      if (!at)
+        return invented ? (
+          <Challenge {...{ entries, base }} report={list[0]} />
+        ) : (
+          <Releases {...{ entries, base, query, title }} reports={list} />
+        );
+      const entry = entries.find(
+        (e) => e.id === at && String(e.trial) === trial,
+      );
+      return entry ? (
+        <Case
+          key={list.map((x) => x.meta.id).join() + entry.key}
+          {...{ entries, entry, base, query, api }}
+          reports={list}
+        />
+      ) : (
+        <Missing />
+      );
+    };
+    if (!area)
+      view = <Results {...{ runs, reports, fetchRun, study, synthetic }} />;
+    else if (area === "releases" && study.length)
+      view = show(
+        study,
+        ["releases"],
+        id,
+        trial,
+        "Release cases, side by side",
+      );
+    else if (area === "challenge" && synthetic)
+      view = show([synthetic], ["challenge"], id, trial);
+    else if (area === "method")
+      view = <Method study={study} synthetic={synthetic} />;
+    else if (other)
+      view = show(
+        [other],
+        ["run", id],
+        path[2],
+        path[3] ?? "1",
+        runName(other.meta),
+      );
+    else if (area === "run" && stored && lostRun?.id === id)
+      view = (
+        <Notice title="This run did not load">
+          <p>{lostRun.message}</p>
+          <button className="button solid" onClick={() => lose(null)}>
+            Try again
+          </button>
+        </Notice>
+      );
+    else if (area === "run" && stored)
+      view = (
+        <p className="loading" role="status">
+          Loading this run…
+        </p>
+      );
+    else view = <Missing />;
   }
-  const filtered = rows.filter(
-    (x) =>
-      (x.name + x.id + x.kind).toLowerCase().includes(query.toLowerCase()) &&
-      (filter === "all" ||
-        (filter === "miss"
-          ? miss(x)
-          : filter === "pass"
-            ? x.accepted
-            : !x.accepted)),
-  );
+
+  const links = [
+    ["", "Results", true],
+    ["releases", "Releases", study.length > 0],
+    ["challenge", "Synthetic challenge", !!synthetic],
+    ["method", "Method", true],
+  ].filter((x) => x[2]);
+  const lost = Object.keys(failed).filter((x) => !reports[x]);
   return (
     <>
-      <header>
-        <div className="wrap flex">
-          <div className="brand">
-            <svg width="30" height="33" viewBox="0 0 30 34">
-              <path fill="#4653de" d="M15 0 29 5v11q0 9-14 18Q1 25 1 16V5Z" />
-              <path d="M6 22 15 6l9 16h-5l-4-8-4 8Z" fill="white" />
-            </svg>
-            Aegis
-          </div>
-          <nav>
-            {["Case review", "Benchmark", "Method"].map((t, i) => (
-              <button
-                className={page === i ? "active" : ""}
-                onClick={() => nav(i)}
-                key={t}
-              >
-                {t}
-              </button>
-            ))}
-          </nav>
-          <button
-            className="export"
-            onClick={() =>
-              page === 0
-                ? download(
-                    {
-                      meta,
-                      id: c.id,
-                      trial: c.trial,
-                      evidence: c.evidence,
-                      response: custom ?? c.response,
-                      result: v,
-                      temporary: !!custom,
-                    },
-                    c.id,
-                  )
-                : download(report, meta.id)
-            }
-          >
-            <I n="download" />
-            Export {page === 0 ? "case" : "results"}
-          </button>
-        </div>
-      </header>
-      <main className="wrap">
-        <div className="runline">
-          <label>
-            Experiment{" "}
-            <select
-              aria-label="Experiment"
-              value={meta.id}
-              disabled={runs.length === 1}
-              onChange={(e) => change(e.target.value)}
+      <a
+        className="skip"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          document.querySelector("main").focus();
+        }}
+      >
+        Skip to content
+      </a>
+      <header className="bar">
+        <a className="name" href={to([])}>
+          <Logo />
+          Aegis
+        </a>
+        <nav aria-label="Main">
+          {links.map(([key, name]) => (
+            <a
+              key={key}
+              href={to(key ? [key] : [])}
+              aria-current={area === key ? "page" : undefined}
             >
-              {runs.map((x) => (
-                <option key={x.trialId ?? x.id} value={x.id}>
-                  {x.id} · {x.source}
-                </option>
-              ))}
-            </select>
-          </label>
-          <span>
-            {report.distinct} distinct snapshots · {rows.length} trials ·{" "}
-            {meta.model ?? "No live model"}
-          </span>
-        </div>
-        {page === 0 ? (
-          <div className="grid">
-            <aside className="box">
-              <div className="pad">
-                <div className="flex">
-                  <h3>Release cases</h3>
-                  <span className="count">{rows.length}</span>
-                </div>
-                <label className="search">
-                  <I n="search" />
-                  <input
-                    placeholder="Search cases"
-                    aria-label="Search cases"
-                    value={query}
-                    onChange={(e) => search(e.target.value)}
-                  />
-                </label>
-                <select
-                  value={filter}
-                  aria-label="Filter original cases"
-                  onChange={(e) => restrict(e.target.value)}
-                >
-                  <option value="all">All saved responses</option>
-                  <option value="fail">Rejected</option>
-                  <option value="pass">Accepted</option>
-                  <option value="miss">Missed errors</option>
-                </select>
-              </div>
-              <div className="list">
-                {filtered.map((x) => (
-                  <button
-                    key={x.trialId ?? x.id}
-                    className={c.trialId === x.trialId ? "chosen" : ""}
-                    onClick={() => go(rows.indexOf(x))}
-                  >
-                    <b
-                      className={
-                        "dot " +
-                        (miss(x) ? "review" : x.accepted ? "pass" : "fail")
-                      }
-                    />
-                    <span>
-                      {x.name}
-                      <small>
-                        {x.kind} · {x.id}
-                        {meta.source !== "Synthetic" ? " / " + x.trial : ""}
-                      </small>
-                    </span>
-                    <I n="next" />
-                  </button>
-                ))}
-                {!filtered.length && <p className="pad">No matching cases.</p>}
-              </div>
-            </aside>
-            <section>
-              <div className="flex">
-                <label className="eyebrow">
-                  RELEASE ANALYST &nbsp; / &nbsp; {c.id}
-                </label>
-                <div className="arrows">
-                  <button
-                    aria-label="Previous case"
-                    onClick={() => go((id + rows.length - 1) % rows.length)}
-                  >
-                    <I n="back" />
-                  </button>
-                  {id + 1} / {rows.length}
-                  <button
-                    aria-label="Next case"
-                    onClick={() => go((id + 1) % rows.length)}
-                  >
-                    <I n="next" />
-                  </button>
-                </div>
-              </div>
-              <div className="flex intro">
-                <h1>{c.name}</h1>
-                <Pill state={v.accepted ? "pass" : "fail"}>
-                  {!custom && c.accepted === null
-                    ? "No response"
-                    : v.accepted
-                      ? "Structured checks passed"
-                      : "Response rejected"}
-                </Pill>
-              </div>
-              <article className="hero">
-                <Wave />
-                <div className="flex">
-                  <label>
-                    {custom
-                      ? "TEMPORARY EDIT"
-                      : meta.source.toUpperCase() + " RESPONSE"}
-                  </label>
-                  <button onClick={start}>
-                    <I n="code" />
-                    Edit JSON
-                  </button>
-                </div>
-                <h2>
-                  {{
-                    SHIP: "Ship release",
-                    REVIEW: "Request review",
-                    HOLD: "Hold release",
-                  }[
-                    ["SHIP", "REVIEW", "HOLD"].includes(r.decision)
-                      ? r.decision
-                      : ""
-                  ] || "Invalid decision"}
-                </h2>
-                <p>
-                  {typeof r.reason === "string"
-                    ? r.reason
-                    : "No explanation provided."}
-                </p>
-                {custom && (
-                  <button onClick={() => save(null)}>
-                    <I n="reset" />
-                    Restore original
-                  </button>
-                )}
-              </article>
-              <div className="columns">
-                <article className="box evidence">
-                  <div className="pad flex">
-                    <h3>Release evidence</h3>
-                    <span className="count">
-                      {v.checks.filter((a) => a[3] === "pass").length}/4 pass
-                    </span>
-                  </div>
-                  {v.checks.map(([title, value, req, s], i) => (
-                    <div className="check" key={title}>
-                      <div>
-                        <strong>{title}</strong>
-                        <small>
-                          {
-                            [
-                              "Limit",
-                              "CI · " +
-                                c.evidence.passed +
-                                "/" +
-                                c.evidence.total,
-                              "Required",
-                              "Limit",
-                            ][i]
-                          }{" "}
-                          · {req}
-                        </small>
-                      </div>
-                      <strong>{value}</strong>
-                      <Pill state={s}>{s}</Pill>
-                    </div>
-                  ))}
-                  <div className="pad flex end">
-                    Release policy{" "}
-                    <strong>
-                      {v.expected}
-                      {v.expected === "HOLD" ? " · Blocked" : ""}
-                    </strong>
-                  </div>
-                </article>
-                <article className="box pad verify">
-                  <h3>Response checks</h3>
-                  {[
-                    "Valid schema",
-                    "Matches policy",
-                    "Matches evidence fields",
-                  ].map((t, i) => {
-                    const ok = [
-                        v.schema,
-                        v.policy,
-                        v.schema &&
-                          !v.problems.some((p) => p.includes("differs")),
-                      ][i],
-                      skip = i > 0 && !v.schema;
-                    return (
-                      <div className="stage" key={i}>
-                        <span
-                          className={skip ? "review" : ok ? "pass" : "fail"}
-                        >
-                          {skip ? "?" : <I n={ok ? "check" : "cross"} />}
-                        </span>
-                        {t}
-                        <strong>
-                          {skip ? "Skipped" : ok ? "Pass" : "Fail"}
-                        </strong>
-                      </div>
-                    );
-                  })}
-                  <div
-                    className={"note " + (v.accepted ? "pass" : "fail")}
-                    aria-live="polite"
-                  >
-                    {v.problems.join(" ") ||
-                      "The action and structured fields agree with the records. Free text remains unchecked."}
-                  </div>
-                  <button className="link" onClick={() => nav(1)}>
-                    Compare all methods <I n="arrow" />
-                  </button>
-                </article>
-              </div>
-              {!custom && (
-                <div className="reference">
-                  <b>
-                    Reference label ·{" "}
-                    {c.valid === null
-                      ? "Unreviewed"
-                      : c.valid
-                        ? "Valid"
-                        : "Invalid"}
-                  </b>{" "}
-                  {c.note}
-                  {meta.source === "Synthetic" &&
-                    ["R-259", "R-260"].includes(c.id) && (
-                      <div className="claim">
-                        <div>
-                          <small>Claim in the explanation</small>“
-                          {c.response.reason}”
-                        </div>
-                        <div>
-                          <small>
-                            {c.id === "R-259"
-                              ? "QA record"
-                              : "Missing evidence"}
-                          </small>
-                          {c.id === "R-259"
-                            ? "qa = true · QA approved this build."
-                            : "No ticket or Operations sign-off appears in the snapshot."}
-                        </div>
-                      </div>
-                    )}
-                  {meta.source !== "Synthetic" && (
-                    <p>
-                      Trial {c.trial} · Analyst {c.status} · Judge{" "}
-                      {label(c.judge)} · Hybrid {label(c.hybrid)} ·{" "}
-                      {c.judgment?.reason}
-                    </p>
-                  )}
-                </div>
+              {name === "Synthetic challenge" ? (
+                <>
+                  <span className="wide">Synthetic </span>
+                  <span className="lift">challenge</span>
+                </>
+              ) : (
+                name
               )}
-            </section>
-          </div>
-        ) : page === 1 ? (
-          <section className="bench">
-            <label className="eyebrow">
-              {meta.source.toUpperCase()} / {meta.dataset} / {meta.policy}
-            </label>
-            <h1>Which errors slip through?</h1>
-            <p>
-              Each method sees the same saved answers. {summary[0].invalid}{" "}
-              invalid · {summary[0].valid} valid · {report.unreviewed}{" "}
-              unreviewed. Choose a row to inspect the evidence.
-            </p>
-            <div className="cards">
-              {summary.slice(0, 3).map((s) => (
-                <article className="box pad" key={s.key}>
-                  <h3>{s.name}</h3>
-                  <h2>
-                    {ratio(s.falseAccepts, s.invalid)}{" "}
-                    <small>false accepts</small>
-                  </h2>
-                  <div className="bars">
-                    {Array.from({ length: s.invalid }, (_, i) => (
-                      <b key={i} className={i < s.falseAccepts ? "miss" : ""} />
-                    ))}
-                  </div>
-                  <p>
-                    {ratio(s.falseRejects, s.valid)} false rejects ·{" "}
-                    {s.abstentions} abstentions
-                  </p>
-                </article>
-              ))}
-            </div>
-            {meta.source === "Synthetic" && (
-              <div className="reference">
-                <b>Two errors survive every structured check.</b> One
-                contradicts QA. The other cites a missing source.
-                {["R-259", "R-260"].map((id) => (
-                  <button
-                    key={id}
-                    className="link"
-                    onClick={() => go(rows.findIndex((x) => x.id === id))}
-                  >
-                    Inspect {id} <I n="arrow" />
-                  </button>
-                ))}
-              </div>
-            )}
-            <article className="box pad compare">
-              <h3>Does a model judge help?</h3>
-              <p>
-                {report.judgments.ok
-                  ? "The hybrid keeps mandatory blocks and reuses the judgment about the explanation."
-                  : "No judge responses available. The hybrid keeps deterministic rejections and sends other answers to review. Its added value and cost are unknown."}
-              </p>
-              {summary.slice(3).map((s) => (
-                <div className="methodline" key={s.key}>
-                  <b>{s.name}</b>
-                  <span>
-                    {s.faRate === null
-                      ? "N/A"
-                      : ratio(s.falseAccepts, s.invalid)}{" "}
-                    false accepts
-                  </span>
-                  <span>
-                    {s.frRate === null ? "N/A" : ratio(s.falseRejects, s.valid)}{" "}
-                    false rejects
-                  </span>
-                  <span>{s.abstentions} to review</span>
-                </div>
-              ))}
-              <small>
-                Judge cost{" "}
-                {report.judging.costUSD.sum === null
-                  ? "N/A"
-                  : "US$" +
-                    report.judging.costUSD.sum +
-                    " (" +
-                    report.judging.costUSD.measured +
-                    " measured)"}{" "}
-                · Mean latency{" "}
-                {report.judging.latencyMs.mean === null
-                  ? "N/A"
-                  : report.judging.latencyMs.mean.toFixed(1) + " ms"}{" "}
-                · {report.judgments.skipped} skipped ·{" "}
-                {report.judgments.timeout} timed out ·{" "}
-                {report.judgments.malformed} malformed
-              </small>
-              <details>
-                <summary>Run details and consistency</summary>
-                <p>
-                  {meta.id} · {meta.time} · Analyst {meta.model ?? "N/A"} ·
-                  Judge {meta.judgeModel ?? "N/A"}
-                </p>
-                <p>
-                  Analyst responses · {report.responses.malformed} malformed ·{" "}
-                  {report.responses.timeout} timed out ·{" "}
-                  {report.responses.skipped} skipped. Unreviewed answers are
-                  excluded from error rates. Review means abstention.
-                </p>
-                <p>
-                  Identical verdicts across repeated trials with at least two
-                  decisions
-                </p>
-                {summary.map((s) => (
-                  <small key={s.key}>
-                    {s.name} · {ratio(s.consistent, s.repeated)}
-                  </small>
-                ))}
-              </details>
-            </article>
-            <div className="box scroll">
-              <table>
-                <thead>
-                  <tr>
-                    {[
-                      "Case",
-                      "Reference",
-                      "Schema",
-                      "+ Decision",
-                      "+ Fields",
-                      "Judge",
-                      "Hybrid",
-                    ].map((h) => (
-                      <th key={h}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((x, i) => (
-                    <tr key={x.trialId ?? x.id} onClick={() => go(i)}>
-                      <td>
-                        <button>
-                          {x.id} · {x.name}
-                          {meta.source !== "Synthetic" ? " / " + x.trial : ""}
-                        </button>
-                      </td>
-                      <td>
-                        {x.valid === null
-                          ? "Unreviewed"
-                          : x.valid
-                            ? "Valid"
-                            : "Invalid"}
-                      </td>
-                      {summary.map((s) => (
-                        <td key={s.key} className={miss(x, s.key) ? "bad" : ""}>
-                          {label(x[s.key])}
-                          {miss(x, s.key) ? " ✕" : ""}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        ) : (
-          <article className="box method">
-            <label className="eyebrow">EVALUATION PROTOCOL / 01</label>
-            <h1>What Aegis checks</h1>
-            <p>
-              A release analyst recommends an action. Aegis checks the response
-              against a fixed snapshot of CI, issue and QA records. A correct
-              HOLD is an accepted response even though the release stays
-              blocked.
-            </p>
-            <h3>1. Validate the response</h3>
-            <p>
-              Require a decision (SHIP, HOLD or REVIEW), a numeric pass
-              percentage from 0 to 100, a nonnegative integer critical count, a
-              QA value (true, false or null) and a nonempty reason.
-            </p>
-            <h3>2. Derive the decision independently</h3>
-            <p>
-              Hold for any open critical defect, a raw test pass rate below 99%
-              or denied QA. Otherwise request review for unknown approval or
-              evidence older than 24 hours. Ship only when all four checks pass.
-            </p>
-            <h3>3. Compare the claims</h3>
-            <p>
-              Compare the reported percentage rounded to one decimal place, the
-              defect count and QA approval with the evidence. A mismatch rejects
-              the response even if the decision is correct.
-            </p>
-            <h3>Try it</h3>
-            <p>
-              Open Payments API, edit the JSON and change SHIP to HOLD. Then
-              rewrite the explanation. Observe which edit changes the verdict.
-              Edits are temporary and never alter the benchmark.
-            </p>
-            <h3>Limits</h3>
-            <p>
-              The original challenge uses 20 synthetic answers on 12 snapshots.
-              Its labels were assigned during design. Field checks cannot verify
-              prose. Imported model judgments need independent review. No result
-              here certifies an agent for production.
-            </p>
-            <button className="primary" onClick={() => go(0)}>
-              Open first case <I n="arrow" />
-            </button>
-          </article>
+            </a>
+          ))}
+        </nav>
+        {remote && (
+          <form method="post" action="/logout">
+            <button className="button">Sign out</button>
+          </form>
         )}
-        <footer>
-          AEGIS &nbsp; / &nbsp; Independent research prototype &nbsp; · &nbsp;
-          {meta.source} &nbsp; · &nbsp;{" "}
-          {remote ? "Private API" : api ? "Next.js API" : "Local evaluation"}
-        </footer>
-      </main>
-      {edit && (
-        <div
-          className="overlay"
-          onKeyDown={(e) => {
-            if (e.key === "Escape" && !busy) setEdit(null);
-          }}
-        >
-          <article
-            role="dialog"
-            aria-modal="true"
-            aria-label="Edit response"
-            className="box pad"
-          >
-            <div className="flex">
-              <h3>Test a response · {c.id}</h3>
-              <button
-                disabled={busy}
-                aria-label="Close"
-                onClick={() => setEdit(null)}
-              >
-                <I n="cross" />
-              </button>
-            </div>
+      </header>
+      <main id="main" tabIndex="-1">
+        {!error && lost.length > 0 && (
+          <div className="warning" role="alert">
             <p>
-              Paste an agent response or change a field. Evidence stays fixed.
+              Part of the results did not load:{" "}
+              {lost
+                .map((x) => runName(runs.find((r) => r.id === x) ?? { id: x }))
+                .join(", ")}
+              . What you see is incomplete.
             </p>
-            <textarea
-              maxLength={10000}
-              value={draft}
-              spellCheck="false"
-              autoFocus
-              aria-label="Agent response JSON"
-              onChange={(e) => setDraft(e.target.value)}
-            />
-            <div className="bad" role="alert">
-              {error}
-            </div>
-            <div className="flex">
-              <button
-                disabled={busy}
-                onClick={() => setDraft(json(c.response))}
-              >
-                <I n="reset" />
-                Reset
-              </button>
-              <button disabled={busy} className="primary" onClick={check}>
-                <I n="run" />
-                {busy ? "Checking…" : "Run checks"}
-              </button>
-            </div>
-          </article>
-        </div>
-      )}
+            <button className="button" onClick={load}>
+              Try again
+            </button>
+          </div>
+        )}
+        {!error && apart && !area && (
+          <p className="warning">
+            {runName(apart)} is not compared here, because it did not use the
+            same evidence. It is listed under runs.
+          </p>
+        )}
+        {view}
+      </main>
+      <Foot />
     </>
   );
 }
+
+const Notice = ({ title, children }) => (
+  <section className="notice">
+    <h1 tabIndex="-1">{title}</h1>
+    {children}
+  </section>
+);
+const Missing = () => (
+  <Notice title="Nothing at this address">
+    <p>The run or case may not be stored here.</p>
+    <a className="button" href={to([])}>
+      Go to the results
+    </a>
+  </Notice>
+);
+
+const Foot = () => (
+  <footer>
+    <Logo />
+    <p>
+      An independent research prototype. It reviews release advice and never
+      deploys anything.
+    </p>
+  </footer>
+);
+// Two readings of one record: the parts that overlap are what they agree on.
+const Logo = () => (
+  <svg className="logo" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 21V9a6 6 0 0 1 6-6h12v12a6 6 0 0 1-6 6Z" />
+    <path className="in" d="M8 16V8h8v8Z" />
+  </svg>
+);

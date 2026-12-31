@@ -1,6 +1,6 @@
 # Private AWS review | manual runbook
 
-**Status on December 30, 2026.** Deployed to `us-east-2` with Terraform 1.17.3 and the policy in `deployer-policy.json` (replace `ACCOUNT_ID`). Anonymous access, guest sign-in and the main demo were checked live. The scheduled shutdown was tested live and reversed. Full removal, live revocation, the reminder email and the custom domain are untested, and no real costs have been measured. Review and approve every new plan before applying it.
+**Status on December 30, 2026.** Deployed to `us-east-2` with Terraform 1.17.3 and the policy in `deployer-policy.json` (replace `ACCOUNT_ID`). The new interface and both real runs went live the same evening. Anonymous access, guest sign-in and sign-out, every page and the published answers were checked live in Chrome. The scheduled shutdown was tested live and reversed, and a test reminder email arrived. Full removal, live revocation and the custom domain are untested, and no real costs have been measured. Review and approve every new plan before applying it.
 
 ## Design
 
@@ -52,7 +52,7 @@ An account admin creates two IAM policies, replacing `ACCOUNT_ID` in both: `aegi
 
 ## Cost review before any apply
 
-US$50 is the monthly budget the owner chose. Account-wide ACTUAL alerts trigger above US$10, $25 and $50. They may lag, count unrelated usage and cannot stop charges. The stage targets 2 requests/second with burst 8. Throttling is best effort. Even rejected traffic can incur invocation charges. At a sustained 2 requests/second for 30 days, there would be about 5.18 million requests. Disable promptly when reviews end.
+US$50 is the monthly budget the owner chose. Account-wide ACTUAL alerts trigger above US$10, $25 and $50. They may lag, count unrelated usage and cannot stop charges. The stage allows 10 requests/second with burst 40, because one page load makes about 9 requests. Throttling is best effort. Even rejected traffic can incur invocation charges. At a sustained 10 requests/second for 30 days, there would be about 25.9 million requests. Disable promptly when reviews end.
 
 For scale only, 1,000 HTTP requests at an illustrative $1 per million cost $0.001. With 1,000 Lambda calls, 256 MB, 300 ms average, $0.20 per million requests and $0.0000166667 per GB-second, the function adds about $0.00145. The combined example is about $0.00245 before data transfer, logs, DynamoDB, parameter access, applicable encryption fees, budget features and taxes. These are example rates, not a Canadian quote or an upper bound. Reprice in us-east-2 with the actual account and plan using the links below. Assume no credits or free usage. Model-provider charges would be separate. No paid calls are part of deployment.
 

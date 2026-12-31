@@ -90,13 +90,19 @@ export function score({ meta, items }) {
       j?.status === "ok" &&
       typeof j.correct === "boolean" &&
       typeof j.supported === "boolean";
+    // The hybrid needs only the support verdict, even if the judge was unsure about the rest.
+    const support =
+      ["ok", "uncertain"].includes(j?.status) &&
+      typeof j.supported === "boolean"
+        ? j.supported
+        : null;
     return {
       ...c,
       ...v,
       trialId: meta.id + "#" + key,
       valid: !miss && typeof c.valid === "boolean" ? c.valid : null,
       judge: ready ? j.correct && j.supported : null,
-      hybrid: miss ? null : !v.accepted ? false : ready ? j.supported : null,
+      hybrid: miss ? null : !v.accepted ? false : support,
       ...(miss ? { schema: null, policy: null, accepted: null } : {}),
     };
   });

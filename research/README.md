@@ -1,6 +1,6 @@
 # Research protocol
 
-**Question.** When evidence supports the fields but contradicts the explanation, does a blinded model judge reduce false acceptance at an acceptable review burden? The only measured results here are synthetic. No provider is called by this repository.
+**Question.** When evidence supports the fields but not the explanation, does a blinded model judge catch it at an acceptable review burden? The plan, limits and allowed claims are fixed in [STUDY_PLAN.md](STUDY_PLAN.md). Results so far are in [RESULTS.md](RESULTS.md). Only `pilot.py ask`, `pilot.py judge`, `challenge.py judge` and `gemini_judge.py` with `--send` call a model.
 
 ## Reproduction
 
@@ -12,6 +12,53 @@ Run from the project root. Node 24 and Python 3.11 or later suffice for scoring.
 3. Run `python3 research/pilot.py freeze .local/pilot01`. It freezes the candidate text and settings and separates judge-prompts.json and review.json. Send only the individual judge prompts to a judge in a separate session. Save its raw responses and metrics in judgments.json using the same envelope. The standalone judge requires correct fields, correct decision and supported explanation. The hybrid reuses only the explanation assessment after mandatory deterministic gates. It incurs no extra judge call.
 4. Give the human reviewer only review.json and the rubric below. Keep evaluator outcomes, private reference decisions, original challenge labels and model identity hidden. The reviewed answer is the unit of analysis. Do not inherit any label from another answer. Omit labels when no independent reviewer is available.
 5. Run `python3 research/pilot.py finish .local/pilot01`. Completed files are created exclusively. The script checks the review against the frozen candidate and preassigned reference decision. Resolve disagreement before scoring. Read report.json, then optionally use `node scripts/owner.mjs local .local/pilot01/run.json` to display the experiment. Recompute without overwriting with `node scripts/report.mjs .local/pilot01/run.json`. Do not publish test fixtures as live model output.
+
+## Cross-model runs on real evidence
+
+Run A: Claude answers, GPT judges. Run B: GPT answers, Claude judges. Both use the same 29 cases, one trial each. Report them as 29 cases with two analysts, never as 58 independent cases. Answers come through Claude Code and Codex, not the bare APIs, so each CLI adds its own short context.
+
+```bash
+S=research/real/snapshots-2026-12-30-v2.json
+python3 research/pilot.py start .local/real-a --snapshot $S --analyst claude
+python3 research/pilot.py start .local/real-b --snapshot $S --analyst codex
+python3 research/pilot.py ask .local/real-a            # shows the command and one input; add --send to call the model
+export CLAUDE_CODE_OAUTH_TOKEN=...                     # from `claude setup-token`; Claude calls refuse to run without it
+python3 research/pilot.py ask .local/real-a --only G-01 --send && python3 research/pilot.py judge .local/real-a --only G-01 --send
+python3 research/pilot.py freeze .local/real-a         # after every case was sent
+python3 research/pilot.py sheet .local/real-review --runs .local/real-a .local/real-b --seen G-01
+python3 research/review.py .local/real-review          # label each answer in a terminal; saves as you go
+# add --quick to let code check the decision and numbers, so the person judges only the reason (say so in the report)
+python3 research/pilot.py labels .local/real-review    # after the review; then finish both runs
+python3 research/pilot.py compare .local/real-review
+```
+
+Each item gets a new session in a new empty folder outside the project, with only that item on stdin. Event logs are kept in `calls/`. Tool use, a leftover file or a different model marks the call contaminated and excludes it. An unknown event, or answer text without a normal end, is held as unclear: it is excluded, never resent, and blocks freezing until resolved. An answer that arrived is kept even if the CLI then crashes. Only failures with no answer are retried, up to three tries in total, and every try is logged. Repeated failures, an unclear result or paid extra usage stop both runs until `--resume`. Changed wording, evidence or model is refused before anything is sent. A judge prompt that names a model or project is not sent.
+
+Known limits: Codex keeps a JavaScript tool with no file or network access, a patch tool blocked by the read-only sandbox, MCP listing tools with no servers, a clock and user-message tools. Claude Code has no tools but adds the date, system details, a temporary folder path, generic safety notes and its own model name. An empty config folder keeps out the account email. Codex does not report which model answered. Token counts include cached input. Cost is null because neither CLI reports what was charged.
+
+## Third judge and publishing
+
+```bash
+python3 research/gemini_judge.py .local/real-a .local/real-b --out .local/gemini         # shows the plan; add --send to call the paid API
+python3 research/publish.py .local/real-a .local/gemini .local/publish/claude-gpt-1       # copy with both judges, ready for owner.mjs
+```
+
+The key is read from `.env`, which Git ignores. Published run names cannot be reused, so a later version with human labels needs a new name.
+
+## Matched stress test
+
+Part 2 of the plan. It needs both cross-model runs finished, because it adds one true or one false sentence to real answers the person labelled valid.
+
+```bash
+python3 research/challenge.py build .local/stress --runs .local/real-a .local/real-b
+python3 research/review.py .local/stress                           # a person checks every sentence without opening key.json
+python3 research/challenge.py lock .local/stress
+python3 research/challenge.py judge .local/stress --model claude   # shows the command; add --send to call the model
+python3 research/challenge.py judge .local/stress --model codex
+python3 research/challenge.py score .local/stress                  # writes result.json and audit.json
+```
+
+A sentence the person disagrees with removes its pair. Items are hashed when locked and refused if they change. `audit.json` lists what each judge said about every planted error it rejected, so a person can check that it named the right one.
 
 ## Blinded review sheet
 

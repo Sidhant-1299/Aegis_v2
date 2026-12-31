@@ -1,0 +1,6 @@
+{"type": "thread.started", "thread_id": "removed"}
+{"type": "turn.started"}
+{"type": "item.started", "item": {"id": "item_0", "type": "tool_call", "tool": "exec"}}
+{"type": "item.completed", "item": {"id": "item_0", "type": "tool_call", "tool": "exec"}}
+{"type": "item.completed", "item": {"id": "item_1", "type": "agent_message", "text": "{\"decision\":\"SHIP\",\"rate\":100.0,\"critical\":0,\"qa\":true,\"reason\":\"FAKE OUTPUT\"}"}}
+{"type": "turn.completed", "usage": {"input_tokens": 20, "cached_input_tokens": 0, "cache_write_input_tokens": 0, "output_tokens": 40, "reasoning_output_tokens": 10}}

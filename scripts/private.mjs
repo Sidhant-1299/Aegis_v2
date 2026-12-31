@@ -23,7 +23,11 @@ createServer(async (req, res) => {
   const headers = result.cookies
     ? { ...result.headers, "set-cookie": result.cookies }
     : result.headers;
-  res.writeHead(result.statusCode, headers).end(result.body);
+  res
+    .writeHead(result.statusCode, headers)
+    .end(
+      result.isBase64Encoded ? Buffer.from(result.body, "base64") : result.body,
+    );
 }).listen(4173, "127.0.0.1", () =>
   console.log("Private simulator on http://127.0.0.1:4173"),
 );
