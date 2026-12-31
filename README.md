@@ -73,6 +73,7 @@ The real results are on a private site on AWS, behind a guest sign-in, until Jan
 | [`server/`](server/README.md) | Sign-in, the read-only API and how to run it locally |
 | [`research/`](research/README.md) | How the models were asked and judged, and the evidence they saw |
 | [`infra/`](infra/README.md) | Terraform for AWS, with costs and teardown |
+| [`Aegis_Research_Brief_v2.pdf`](Aegis_Research_Brief_v2.pdf) | A one-page brief on the made-up challenge, written before the real runs |
 | `AGENTS.md` | Working notes and status for AI coding agents |
 
 ## Still to do

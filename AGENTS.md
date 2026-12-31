@@ -97,4 +97,5 @@ defined in the file's `proxies` key. Only 29 evidence sets are distinct; report 
   and live since 2026-12-30 with both real runs and Gemini's verdicts. Preview with real results: `node scripts/preview.mjs <publish.json>...`
   after `npm run demo`; restart it after each build. Request limit raised to 10/second, burst 40, because a page load makes 9 requests
 - [ ] Test in Safari, Firefox and on a real phone
+- [ ] Update `Aegis_Research_Brief_v2.pdf`: it predates the real runs and says no live model ran (no source file in the repo)
 - [x] CI pins Terraform 1.17.3
